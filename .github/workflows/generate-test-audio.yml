@@ -1,0 +1,83 @@
+name: Generate Imparo Test Audio
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: 'اختر الصوت الإيطالي'
+        required: true
+        default: 'it-IT-GiuseppeMultilingualNeural'
+        type: choice
+        options:
+          - it-IT-GiuseppeMultilingualNeural
+          - it-IT-ElsaNeural
+          - it-IT-DiegoNeural
+          - it-IT-IsabellaNeural
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Edge TTS
+        run: npm install --no-save msedge-tts
+
+      - name: Generate MP3 files (96kbps)
+        env:
+          VOICE: ${{ inputs.voice }}
+        run: |
+          node --input-type=module - << 'EOF'
+          import fs from 'fs';
+          import path from 'path';
+          import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+
+          const outDir = path.resolve('audio-test/audio/sentences');
+          fs.mkdirSync(outDir, { recursive: true });
+
+          const sentences = [
+            { id: 's1', italian: 'Scusa, sai a che ora parte il prossimo treno per Milano?' },
+            { id: 's2', italian: 'Devo ancora finire di studiare prima di uscire con gli amici.' },
+            { id: 's3', italian: 'Non ho capito bene questa frase, puoi ripeterla più lentamente?' },
+            { id: 's4', italian: 'Ieri sera siamo andati in un ristorante vicino al centro.' }
+          ];
+
+          const escapeXml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+          for (const item of sentences) {
+            const outFile = path.join(outDir, `${item.id}.mp3`);
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              try {
+                const tts = new MsEdgeTTS();
+                await tts.setMetadata(process.env.VOICE, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+                await new Promise((resolve, reject) => {
+                  const { audioStream } = tts.toStream(escapeXml(item.italian), { rate: 0.9 });
+                  const ws = fs.createWriteStream(outFile);
+                  audioStream.pipe(ws);
+                  ws.on('finish', resolve);
+                  ws.on('error', reject);
+                  audioStream.on('error', reject);
+                });
+                console.log('Generated:', item.id);
+                break;
+              } catch (e) {
+                if (attempt === 3) throw e;
+                await new Promise((r) => setTimeout(r, attempt * 1500));
+              }
+            }
+          }
+          EOF
+
+      - name: Save MP3s to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add audio-test/audio
+          git diff --cached --quiet || (git commit -m "Generate test audio (${{ inputs.voice }})" && git push)

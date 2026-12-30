@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T17:55:30.238Z",
+  "updatedAt": "2026-12-30T18:24:08.731Z",
   "a1": {
     "sentences": {},
     "dictionary": {},
@@ -177,9 +177,17 @@
         "updatedAt": "2026-12-30T17:55:27.166Z"
       }
     },
-    "dictionary": {},
+    "dictionary": {
+      "a": {
+        "file": "d_ca978112ca1bbdca.mp3",
+        "hash": "e223fe9e0c7c",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T18:24:08.721Z"
+      }
+    },
     "meta": {
-      "sentences_pending": true
+      "sentences_pending": true,
+      "dict_pending": true
     }
   }
 }

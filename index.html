@@ -899,6 +899,17 @@
       }
       localStorage.setItem(TOKEN_KEY, val);
   
+    updateTokenUI();
+      $('tokenDetails').open = false;
+      showNotice('تم حفظ المفتاح في متصفح جهازك بنجاح ✅', 'ok');
+      loadRuns();
+    });
+    $('btnClearToken').addEventListener('click', () => {
+      localStorage.removeItem(TOKEN_KEY);
+      updateTokenUI();
+      showNotice('تم مسح المفتاح من الجهاز.', 'info');
+    });
+
     const KEYS_LS_KEY = 'imparo_audio_selected_keys_v1';
     const ALL_KEY_SLOTS = [
       { id: 'primary',   label: 'الأساسي',     secret: 'GEMINI_API_KEY' },
@@ -969,17 +980,6 @@
     $('optMax').addEventListener('input', updateKeyDist);
     $('maxChips').addEventListener('click', () => setTimeout(updateKeyDist, 0));
     saveAndRenderKeys();
-
-    updateTokenUI();
-      $('tokenDetails').open = false;
-      showNotice('تم حفظ المفتاح في متصفح جهازك بنجاح ✅', 'ok');
-      loadRuns();
-    });
-    $('btnClearToken').addEventListener('click', () => {
-      localStorage.removeItem(TOKEN_KEY);
-      updateTokenUI();
-      showNotice('تم مسح المفتاح من الجهاز.', 'info');
-    });
 
     updateTokenUI();
     loadManifest();

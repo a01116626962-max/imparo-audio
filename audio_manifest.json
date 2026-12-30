@@ -1,14 +1,35 @@
 {
   "version": 1,
-  "updatedAt": null,
+  "updatedAt": "2026-12-30T16:24:36.792Z",
   "a1": {
     "sentences": {},
     "dictionary": {},
     "meta": {}
   },
   "a2": {
-    "sentences": {},
+    "sentences": {
+      "02gqhxEVfxd6bc48U7wB": {
+        "file": "02gqhxEVfxd6bc48U7wB.mp3",
+        "hash": "4dc7f8962470",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T16:24:21.789Z"
+      },
+      "0XN6pvFGfYm9T5trA7sW": {
+        "file": "0XN6pvFGfYm9T5trA7sW.mp3",
+        "hash": "451ee58f8ee5",
+        "voice": "Charon",
+        "updatedAt": "2026-12-30T16:24:28.636Z"
+      },
+      "0vEaueg6kbMPdKoaBRBh": {
+        "file": "0vEaueg6kbMPdKoaBRBh.mp3",
+        "hash": "9ea7fbb367d5",
+        "voice": "Kore",
+        "updatedAt": "2026-12-30T16:24:33.699Z"
+      }
+    },
     "dictionary": {},
-    "meta": {}
+    "meta": {
+      "sentences_pending": true
+    }
   }
 }

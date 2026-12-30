@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T21:31:54.906Z",
+  "updatedAt": "2026-12-30T21:34:38.010Z",
   "a1": {
     "sentences": {},
     "dictionary": {},
@@ -865,6 +865,24 @@
         "hash": "fd4a3b875b3b",
         "voice": "Puck",
         "updatedAt": "2026-12-30T21:31:44.725Z"
+      },
+      "mPznHYzxwFJqJLxeBogt": {
+        "file": "mPznHYzxwFJqJLxeBogt.mp3",
+        "hash": "5c1010ecc7cb",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T21:34:12.719Z"
+      },
+      "mW30WeFW9gshuFuN9MiX": {
+        "file": "mW30WeFW9gshuFuN9MiX.mp3",
+        "hash": "b697868e6506",
+        "voice": "Charon",
+        "updatedAt": "2026-12-30T21:34:16.221Z"
+      },
+      "nCgBUvDftoo1aDcuhJPf": {
+        "file": "nCgBUvDftoo1aDcuhJPf.mp3",
+        "hash": "3abce1f9689b",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T21:34:28.961Z"
       }
     },
     "dictionary": {

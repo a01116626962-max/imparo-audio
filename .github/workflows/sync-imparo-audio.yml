@@ -5,6 +5,7 @@ on:
     paths:
       - '*.zip'
   schedule:
+    # 02:00 UTC = 04:00 AM Cairo time (always uses primary GEMINI_API_KEY)
     - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
@@ -30,6 +31,12 @@ on:
         required: false
         default: false
         type: boolean
+      key_slot:
+        description: 'مفتاح Gemini لهذه الدفعة'
+        required: false
+        default: 'primary'
+        type: choice
+        options: [primary, backup_1, backup_2, backup_3]
 
 permissions:
   contents: write
@@ -79,12 +86,28 @@ jobs:
       - name: Sync Gemini 3.8 TTS Audio
         if: github.event_name != 'push'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          KEY_SLOT: ${{ inputs.key_slot || 'primary' }}
+          KEY_PRIMARY: ${{ secrets.GEMINI_API_KEY }}
+          KEY_BACKUP_1: ${{ secrets.GEMINI_API_KEY_2 }}
+          KEY_BACKUP_2: ${{ secrets.GEMINI_API_KEY_3 }}
+          KEY_BACKUP_3: ${{ secrets.GEMINI_API_KEY_4 }}
           TARGET_LEVEL: ${{ inputs.level || 'all' }}
           TARGET_COLLECTION: ${{ inputs.collection || 'all' }}
           MAX_PER_RUN: ${{ inputs.max_items || '40' }}
           FORCE_RESCAN: ${{ inputs.force_rescan || 'false' }}
-        run: node scripts/sync_audio.mjs
+        run: |
+          case "$KEY_SLOT" in
+            backup_1) export GEMINI_API_KEY="$KEY_BACKUP_1" ;;
+            backup_2) export GEMINI_API_KEY="$KEY_BACKUP_2" ;;
+            backup_3) export GEMINI_API_KEY="$KEY_BACKUP_3" ;;
+            *)        export GEMINI_API_KEY="$KEY_PRIMARY" ;;
+          esac
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "❌ المفتاح المختار ($KEY_SLOT) غير مضاف في GitHub Secrets!"
+            exit 1
+          fi
+          echo "🔑 Running with key slot: $KEY_SLOT"
+          node scripts/sync_audio.mjs
 
       - name: Commit and push audio updates
         if: github.event_name != 'push'

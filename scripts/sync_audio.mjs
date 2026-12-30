@@ -156,6 +156,59 @@ class RateLimitError extends Error {
   constructor(msg) { super(msg); this.name = 'RateLimitError'; }
 }
 
+
+function extractCleanPcm(rawBuf, mimeType = '') {
+  let sampleRate = 24000;
+  let channels = 1;
+  let pcmBuf = rawBuf;
+  const info = { isWav: false, strippedChunks: [] };
+
+  // Parse sample rate from mimeType if present (e.g. audio/L16;codec=pcm;rate=24000)
+  const rateMatch = String(mimeType || '').match(/rate=(\d+)/i);
+  if (rateMatch) sampleRate = parseInt(rateMatch[1], 10) || 24000;
+
+  // Check for RIFF/WAVE container (contains header at start AND often metadata/C2PA chunks at end!)
+  if (rawBuf.length >= 12 && rawBuf.subarray(0, 4).toString('ascii') === 'RIFF' && rawBuf.subarray(8, 12).toString('ascii') === 'WAVE') {
+    info.isWav = true;
+    let offset = 12;
+    let foundData = false;
+    while (offset + 8 <= rawBuf.length) {
+      const chunkId = rawBuf.subarray(offset, offset + 4).toString('ascii');
+      const chunkSize = rawBuf.readUInt32LE(offset + 4);
+      const dataStart = offset + 8;
+      const dataEnd = Math.min(rawBuf.length, dataStart + chunkSize);
+
+      if (chunkId === 'fmt ' && chunkSize >= 16 && dataStart + 16 <= rawBuf.length) {
+        channels = rawBuf.readUInt16LE(dataStart + 2) || 1;
+        sampleRate = rawBuf.readUInt32LE(dataStart + 4) || 24000;
+      } else if (chunkId === 'data') {
+        pcmBuf = rawBuf.subarray(dataStart, dataEnd);
+        foundData = true;
+      } else {
+        info.strippedChunks.push(`${chunkId}(${chunkSize}B)`);
+      }
+
+      // RIFF chunks are padded to even byte boundaries
+      const paddedSize = chunkSize + (chunkSize % 2);
+      if (offset + 8 + paddedSize <= offset) break;
+      offset += 8 + paddedSize;
+    }
+    if (!foundData) {
+      // Fallback: strip standard 44-byte header only
+      pcmBuf = rawBuf.subarray(Math.min(44, rawBuf.length));
+    }
+  } else if (rawBuf.length >= 4 && rawBuf.subarray(0, 4).toString('ascii') === 'ID3') {
+    info.isMp3 = true;
+  }
+
+  // Ensure 16-bit PCM byte alignment (even length)
+  if (!info.isMp3 && pcmBuf.length % 2 !== 0) {
+    pcmBuf = pcmBuf.subarray(0, pcmBuf.length - 1);
+  }
+
+  return { pcmBuf, sampleRate, channels, info };
+}
+
 async function synthesizeToMp3(text, voice, model, style, outMp3Path) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const body = {
@@ -208,31 +261,44 @@ async function synthesizeToMp3(text, voice, model, style, outMp3Path) {
         throw e;
       }
 
-      const b64 = res.json?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      const inlineData = res.json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      const b64 = inlineData?.data;
+      const mimeType = inlineData?.mimeType || '';
       if (!b64 || typeof b64 !== 'string') {
         throw new Error('Gemini TTS response missing candidates[0].content.parts[0].inlineData.data');
       }
 
-      const pcmBuf = Buffer.from(b64, 'base64');
-      if (pcmBuf.length < 100) {
-        throw new Error(`Audio PCM buffer too small (${pcmBuf.length} bytes)`);
+      const rawBuf = Buffer.from(b64, 'base64');
+      if (rawBuf.length < 100) {
+        throw new Error(`Audio buffer too small (${rawBuf.length} bytes)`);
+      }
+
+      const { pcmBuf, sampleRate, channels, info } = extractCleanPcm(rawBuf, mimeType);
+      if (info.isWav || info.strippedChunks.length) {
+        console.log(`      ↳ mime=${mimeType || 'unknown'} | raw=${rawBuf.length}B → cleanPCM=${pcmBuf.length}B @ ${sampleRate}Hz | stripped=[${info.strippedChunks.join(', ')}]`);
+      } else {
+        console.log(`      ↳ mime=${mimeType || 'unknown'} | pcm=${pcmBuf.length}B @ ${sampleRate}Hz`);
       }
 
       fs.mkdirSync(path.dirname(outMp3Path), { recursive: true });
-      const tmpPcm = path.join(os.tmpdir(), `imparo_${Date.now()}_${Math.random().toString(36).slice(2)}.pcm`);
+      const tmpIn = path.join(os.tmpdir(), `imparo_${Date.now()}_${Math.random().toString(36).slice(2)}.${info.isMp3 ? 'mp3' : 'pcm'}`);
       const tmpMp3 = outMp3Path + '.tmp.mp3';
       try {
-        fs.writeFileSync(tmpPcm, pcmBuf);
-        await execFileAsync('ffmpeg', [
-          '-y', '-loglevel', 'error',
-          '-f', 's16le', '-ar', '24000', '-ac', '1',
-          '-i', tmpPcm,
-          '-b:a', '64k',
-          tmpMp3
-        ]);
+        fs.writeFileSync(tmpIn, pcmBuf);
+        const ffArgs = info.isMp3
+          ? ['-y', '-loglevel', 'error', '-i', tmpIn, '-b:a', '64k', tmpMp3]
+          : [
+              '-y', '-loglevel', 'error',
+              '-f', 's16le', '-ar', String(sampleRate), '-ac', String(channels),
+              '-i', tmpIn,
+              '-af', 'afade=t=in:st=0:d=0.015',
+              '-b:a', '64k',
+              tmpMp3
+            ];
+        await execFileAsync('ffmpeg', ffArgs);
         fs.renameSync(tmpMp3, outMp3Path);
       } finally {
-        try { fs.unlinkSync(tmpPcm); } catch {}
+        try { fs.unlinkSync(tmpIn); } catch {}
         try { if (fs.existsSync(tmpMp3)) fs.unlinkSync(tmpMp3); } catch {}
       }
       return;
@@ -319,7 +385,7 @@ async function main() {
         const voice = pickVoice(lvlId, col, docId);
         const file = safeAudioFilename(col, docId);
         const outPath = path.join(colDir, file);
-        const hash = sha256(`${text}|${voice}|${model}|${style}`).slice(0, 12);
+        const hash = sha256(`v2-clean-pcm|${text}|${voice}|${model}|${style}`).slice(0, 12);
 
         const prev = colManifest[docId];
         if (prev && prev.hash === hash && prev.file === file && fs.existsSync(outPath)) {

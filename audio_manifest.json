@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T20:50:59.011Z",
+  "updatedAt": "2026-12-30T20:56:46.546Z",
   "a1": {
     "sentences": {},
     "dictionary": {},
@@ -613,6 +613,60 @@
         "hash": "21464ecc9d65",
         "voice": "Puck",
         "updatedAt": "2026-12-30T20:50:59.010Z"
+      },
+      "YjonNyljK5n8uKOhllEb": {
+        "file": "YjonNyljK5n8uKOhllEb.mp3",
+        "hash": "666bce07efdd",
+        "voice": "Charon",
+        "updatedAt": "2026-12-30T20:56:07.982Z"
+      },
+      "YpE3eFjD3nqDrNeE6u3C": {
+        "file": "YpE3eFjD3nqDrNeE6u3C.mp3",
+        "hash": "5c41d75af42c",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T20:56:11.395Z"
+      },
+      "Z8ZLgCZGcax2gQjGYVEZ": {
+        "file": "Z8ZLgCZGcax2gQjGYVEZ.mp3",
+        "hash": "030f2e480cb6",
+        "voice": "Charon",
+        "updatedAt": "2026-12-30T20:56:15.074Z"
+      },
+      "aXzzA424WBLovNsPl70U": {
+        "file": "aXzzA424WBLovNsPl70U.mp3",
+        "hash": "a5600489d415",
+        "voice": "Charon",
+        "updatedAt": "2026-12-30T20:56:18.755Z"
+      },
+      "abiyGRvei0IXbQHGKXhh": {
+        "file": "abiyGRvei0IXbQHGKXhh.mp3",
+        "hash": "e787989de7bf",
+        "voice": "Kore",
+        "updatedAt": "2026-12-30T20:56:22.397Z"
+      },
+      "ar6XXOE1TYvRjiLMxPuz": {
+        "file": "ar6XXOE1TYvRjiLMxPuz.mp3",
+        "hash": "c5621d2cab5b",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T20:56:25.916Z"
+      },
+      "b4EyjGKy4J9rg3Wfhuc0": {
+        "file": "b4EyjGKy4J9rg3Wfhuc0.mp3",
+        "hash": "9846cc273df7",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T20:56:29.471Z"
+      },
+      "bNGRT7kXWQXx3U31ouTd": {
+        "file": "bNGRT7kXWQXx3U31ouTd.mp3",
+        "hash": "c83e3b99a54d",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T20:56:33.182Z"
+      },
+      "bcCborTqfpMcf7VRiIwc": {
+        "file": "bcCborTqfpMcf7VRiIwc.mp3",
+        "hash": "c897c3ed4e3d",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T20:56:36.522Z"
       }
     },
     "dictionary": {

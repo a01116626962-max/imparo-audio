@@ -228,6 +228,28 @@
     details.token-box summary::-webkit-details-marker { display: none; }
     .token-body { margin-top: 11px; display: flex; flex-direction: column; gap: 9px; font-size: 0.78rem; color: var(--muted); }
     .token-steps { margin: 0; padding-right: 18px; line-height: 1.7; }
+    .key-panel {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .key-panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .key-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    @media (min-width: 600px) { .key-grid { grid-template-columns: repeat(4, 1fr); } }
+    .key-opt {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 9px;
+      border: 1px solid var(--border); background: #0d1626; font-size: 0.74rem; cursor: pointer;
+      user-select: none; transition: .15s;
+    }
+    .key-opt.checked {
+      border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.14); color: #bae6fd;
+    }
+    .key-opt input { accent-color: var(--accent); margin: 0; }
+    .key-dist { font-size: 0.73rem; color: #34d399; }
     .hidden { display: none !important; }
     footer { text-align: center; font-size: 0.72rem; color: var(--muted); padding-top: 6px; }
     footer a { color: var(--accent); text-decoration: none; }
@@ -311,15 +333,7 @@
             <option value="dictionary">قاموس فقط</option>
           </select>
         </div>
-        <div class="field">
-          <label for="optKeySlot">مفتاح Gemini لهذه الدفعة</label>
-          <select id="optKeySlot">
-            <option value="primary">الأساسي (GEMINI_API_KEY)</option>
-            <option value="backup_1">احتياطي 1 (GEMINI_API_KEY_2)</option>
-            <option value="backup_2">احتياطي 2 (GEMINI_API_KEY_3)</option>
-            <option value="backup_3">احتياطي 3 (GEMINI_API_KEY_4)</option>
-          </select>
-        </div>
+
         <div class="field">
           <label for="optMax">عدد الملفات في الدفعة (5/دقيقة تلقائياً)</label>
           <input id="optMax" type="number" min="1" max="200" value="40" />
@@ -331,6 +345,19 @@
             <button type="button" class="chip" data-val="100">100</button>
           </div>
         </div>
+      </div>
+
+      <div class="key-panel">
+        <div class="key-panel-head">
+          <span>🔑 توزيع الدفعة على مفاتيح Gemini (الأساسي + 10 احتياطي)</span>
+          <div class="chips" style="margin:0;">
+            <button type="button" class="chip" id="keysOnlyPrimary">الأساسي فقط</button>
+            <button type="button" class="chip" id="keysOnlyBackups">الاحتياطيون فقط</button>
+            <button type="button" class="chip" id="keysAll">الكل</button>
+          </div>
+        </div>
+        <div class="key-grid" id="keyGrid"></div>
+        <div class="key-dist" id="keyDist"></div>
       </div>
 
       <div class="toggle-row">
@@ -697,6 +724,10 @@
         return;
       }
 
+      if (!selectedKeys.length) {
+        showNotice('اختر مفتاح Gemini واحد على الأقل قبل التشغيل.', 'warn');
+        return;
+      }
       const btn = $('btnTrigger');
       btn.disabled = true;
       btn.textContent = 'جاري الإرسال...';
@@ -708,7 +739,7 @@
             collection: $('optCollection').value,
             max_items: String(Math.max(1, Math.min(200, parseInt($('optMax').value || '40', 10) || 40))),
             force_rescan: $('optForce').checked,
-            key_slot: $('optKeySlot').value
+            key_slots: selectedKeys.join(',')
           }
         };
         const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
@@ -867,7 +898,79 @@
         return;
       }
       localStorage.setItem(TOKEN_KEY, val);
-      updateTokenUI();
+  
+    const KEYS_LS_KEY = 'imparo_audio_selected_keys_v1';
+    const ALL_KEY_SLOTS = [
+      { id: 'primary',   label: 'الأساسي',     secret: 'GEMINI_API_KEY' },
+      { id: 'backup_1',  label: 'احتياطي 1',   secret: 'GEMINI_API_KEY_2' },
+      { id: 'backup_2',  label: 'احتياطي 2',   secret: 'GEMINI_API_KEY_3' },
+      { id: 'backup_3',  label: 'احتياطي 3',   secret: 'GEMINI_API_KEY_4' },
+      { id: 'backup_4',  label: 'احتياطي 4',   secret: 'GEMINI_API_KEY_5' },
+      { id: 'backup_5',  label: 'احتياطي 5',   secret: 'GEMINI_API_KEY_6' },
+      { id: 'backup_6',  label: 'احتياطي 6',   secret: 'GEMINI_API_KEY_7' },
+      { id: 'backup_7',  label: 'احتياطي 7',   secret: 'GEMINI_API_KEY_8' },
+      { id: 'backup_8',  label: 'احتياطي 8',   secret: 'GEMINI_API_KEY_9' },
+      { id: 'backup_9',  label: 'احتياطي 9',   secret: 'GEMINI_API_KEY_10' },
+      { id: 'backup_10', label: 'احتياطي 10',  secret: 'GEMINI_API_KEY_11' }
+    ];
+    let selectedKeys = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS_LS_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length) {
+          return saved.filter(id => ALL_KEY_SLOTS.some(s => s.id === id));
+        }
+      } catch (_) {}
+      return ['primary'];
+    })();
+
+    function saveAndRenderKeys() {
+      try { localStorage.setItem(KEYS_LS_KEY, JSON.stringify(selectedKeys)); } catch (_) {}
+      const grid = $('keyGrid');
+      grid.innerHTML = ALL_KEY_SLOTS.map(s => {
+        const chk = selectedKeys.includes(s.id);
+        return `<label class="key-opt ${chk ? 'checked' : ''}" title="${s.secret}">
+          <input type="checkbox" value="${s.id}" ${chk ? 'checked' : ''} />
+          <span>${s.label}</span>
+        </label>`;
+      }).join('');
+      grid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.value;
+          if (cb.checked) {
+            if (!selectedKeys.includes(id)) selectedKeys.push(id);
+          } else {
+            selectedKeys = selectedKeys.filter(x => x !== id);
+          }
+          saveAndRenderKeys();
+        });
+      });
+      updateKeyDist();
+    }
+
+    function updateKeyDist() {
+      const el = $('keyDist');
+      const total = Math.max(1, parseInt($('optMax').value || '40', 10) || 40);
+      const n = selectedKeys.length;
+      if (!n) {
+        el.textContent = '⚠️ اختر مفتاحاً واحداً على الأقل';
+        el.style.color = '#fbbf24';
+        return;
+      }
+      const perKey = Math.ceil(total / n);
+      el.style.color = '#34d399';
+      el.textContent = n === 1
+        ? `كل الـ ${total} ملف على: ${ALL_KEY_SLOTS.find(s => s.id === selectedKeys[0])?.label || selectedKeys[0]} (5/دقيقة)`
+        : `التوزيع بالتساوي: ~${perKey} ملف لكل مفتاح عبر ${n} مفاتيح (يدعم حتى ~${n * 5} ملف/دقيقة • يتم تخطي أي مفتاح غير مضاف في Secrets تلقائياً)`;
+    }
+
+    $('keysOnlyPrimary').addEventListener('click', () => { selectedKeys = ['primary']; saveAndRenderKeys(); });
+    $('keysOnlyBackups').addEventListener('click', () => { selectedKeys = ALL_KEY_SLOTS.slice(1).map(s => s.id); saveAndRenderKeys(); });
+    $('keysAll').addEventListener('click', () => { selectedKeys = ALL_KEY_SLOTS.map(s => s.id); saveAndRenderKeys(); });
+    $('optMax').addEventListener('input', updateKeyDist);
+    $('maxChips').addEventListener('click', () => setTimeout(updateKeyDist, 0));
+    saveAndRenderKeys();
+
+    updateTokenUI();
       $('tokenDetails').open = false;
       showNotice('تم حفظ المفتاح في متصفح جهازك بنجاح ✅', 'ok');
       loadRuns();

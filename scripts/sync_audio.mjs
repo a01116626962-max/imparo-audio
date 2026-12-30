@@ -11,11 +11,56 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
-if (!GEMINI_API_KEY) {
-  console.error('❌ Missing GEMINI_API_KEY environment variable (set it in GitHub Repository Secrets).');
+const KEY_ENV_MAP = {
+  primary:   'KEY_PRIMARY',
+  backup_1:  'KEY_BACKUP_1',
+  backup_2:  'KEY_BACKUP_2',
+  backup_3:  'KEY_BACKUP_3',
+  backup_4:  'KEY_BACKUP_4',
+  backup_5:  'KEY_BACKUP_5',
+  backup_6:  'KEY_BACKUP_6',
+  backup_7:  'KEY_BACKUP_7',
+  backup_8:  'KEY_BACKUP_8',
+  backup_9:  'KEY_BACKUP_9',
+  backup_10: 'KEY_BACKUP_10'
+};
+
+function buildKeyPool() {
+  const rawSlots = (process.env.KEY_SLOTS || process.env.KEY_SLOT || 'primary')
+    .split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean);
+  const uniqueSlots = [...new Set(rawSlots)];
+
+  const pool = [];
+  for (const slot of uniqueSlots) {
+    const envName = KEY_ENV_MAP[slot];
+    const keyVal = envName ? (process.env[envName] || '').trim() : '';
+    // Fallback for direct CLI usage with GEMINI_API_KEY
+    const resolved = keyVal || (slot === 'primary' ? (process.env.GEMINI_API_KEY || '').trim() : '');
+    if (!resolved) {
+      console.warn(`⚠️ Key slot "${slot}" is selected but not configured in GitHub Secrets — skipping it.`);
+      continue;
+    }
+    pool.push({
+      slot,
+      key: resolved,
+      sent: 0,
+      lastUsedAt: 0,
+      cooldownUntil: 0,
+      exhausted: false,
+      rpmHits: 0
+    });
+  }
+  return pool;
+}
+
+const KEY_POOL = buildKeyPool();
+if (!KEY_POOL.length) {
+  console.error('❌ No valid Gemini API keys found for selected slots. Add secrets in GitHub Repository Settings.');
   process.exit(1);
 }
+let keyCursor = 0;
 
 const SENTENCE_MODEL = process.env.GEMINI_SENTENCE_MODEL || 'gemini-3.8-flash-tts';
 const DICT_MODEL = process.env.GEMINI_DICT_MODEL || 'gemini-3.8-flash-lite-tts';
@@ -26,6 +71,7 @@ const DELAY_MS = Math.max(500, parseInt(process.env.DELAY_MS || '3000', 10) || 3
 const CHUNK_SIZE = Math.max(1, parseInt(process.env.CHUNK_SIZE || '5', 10) || 5);
 const CHUNK_PAUSE_MS = Math.max(5000, parseInt(process.env.CHUNK_PAUSE_MS || '62000', 10) || 62000);
 const RATE_LIMIT_WAIT_MS = Math.max(10000, parseInt(process.env.RATE_LIMIT_WAIT_MS || '65000', 10) || 65000);
+const PER_KEY_MIN_GAP_MS = Math.max(3000, parseInt(process.env.PER_KEY_MIN_GAP_MS || '12000', 10) || 12000);
 const FORCE_RESCAN = process.env.FORCE_RESCAN === 'true';
 
 const VOICES = ['Puck', 'Aoede', 'Kore', 'Charon'];
@@ -212,7 +258,7 @@ function extractCleanPcm(rawBuf, mimeType = '') {
   return { pcmBuf, sampleRate, channels, info };
 }
 
-async function synthesizeToMp3(text, voice, model, style, outMp3Path) {
+async function synthesizeToMp3(text, voice, model, style, outMp3Path, apiKey) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const body = {
     contents: [
@@ -245,7 +291,7 @@ async function synthesizeToMp3(text, voice, model, style, outMp3Path) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-goog-api-key': GEMINI_API_KEY
+          'x-goog-api-key': apiKey
         },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(45000)
@@ -320,12 +366,43 @@ async function synthesizeToMp3(text, voice, model, style, outMp3Path) {
   throw lastErr || new Error('Unknown TTS error');
 }
 
+
+async function acquireNextKey() {
+  while (true) {
+    const alive = KEY_POOL.filter(k => !k.exhausted);
+    if (!alive.length) return null;
+
+    const now = Date.now();
+    // Strict round-robin: start from keyCursor so items distribute evenly across all selected keys
+    for (let offset = 0; offset < KEY_POOL.length; offset++) {
+      const idx = (keyCursor + offset) % KEY_POOL.length;
+      const k = KEY_POOL[idx];
+      if (k.exhausted) continue;
+      const readyAt = Math.max(k.cooldownUntil, k.lastUsedAt + PER_KEY_MIN_GAP_MS);
+      if (readyAt <= now) {
+        keyCursor = (idx + 1) % KEY_POOL.length;
+        return k;
+      }
+    }
+
+    // All alive keys are cooling down — sleep only until the soonest one is ready
+    let soonest = Infinity;
+    for (const k of alive) {
+      const readyAt = Math.max(k.cooldownUntil, k.lastUsedAt + PER_KEY_MIN_GAP_MS);
+      if (readyAt < soonest) soonest = readyAt;
+    }
+    const waitMs = Math.max(500, soonest - now);
+    console.log(`   ⏸️ جميع المفاتيح المختارة في فترة انتظار قصيرة — استكمال خلال ${Math.ceil(waitMs / 1000)} ثانية...`);
+    await sleep(waitMs);
+  }
+}
+
 async function main() {
   const manifest = loadManifest();
   const levelsToRun = TARGET_LEVEL === 'all' ? ['a1', 'a2'] : [TARGET_LEVEL].filter(l => LEVELS[l]);
   const colsToRun = TARGET_COLLECTION === 'all' ? ['sentences', 'dictionary'] : [TARGET_COLLECTION].filter(c => c === 'sentences' || c === 'dictionary');
 
-  console.log(`🚀 Imparo Audio Sync | levels=${levelsToRun.join(',')} | collections=${colsToRun.join(',')} | max=${MAX_PER_RUN} | pacing=${CHUNK_SIZE}/min`);
+  console.log(`🚀 Imparo Audio Sync | levels=${levelsToRun.join(',')} | collections=${colsToRun.join(',')} | max=${MAX_PER_RUN} | keys=${KEY_POOL.length} [${KEY_POOL.map(k => k.slot).join(', ')}] | gap=${Math.round(PER_KEY_MIN_GAP_MS/1000)}s/key`);
 
   let generatedCount = 0;
   let deletedCount = 0;
@@ -404,10 +481,21 @@ async function main() {
         }
 
         let succeeded = false;
-        for (let rlAttempt = 0; rlAttempt <= 2; rlAttempt++) {
+        const maxAttempts = Math.max(3, KEY_POOL.length * 2);
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const keyObj = await acquireNextKey();
+          if (!keyObj) {
+            console.warn(`⏳ All selected Gemini keys exhausted — stopping gracefully & saving progress.`);
+            hitRateLimit = true;
+            remainingInCol++;
+            break;
+          }
           try {
-            console.log(`   🎙️ [${generatedCount + 1}/${MAX_PER_RUN}] ${lvlId}/${col}/${file} (${voice}) ← "${text.slice(0, 50)}"`);
-            await synthesizeToMp3(text, voice, model, style, outPath);
+            keyObj.lastUsedAt = Date.now();
+            console.log(`   🎙️ [${generatedCount + 1}/${MAX_PER_RUN}] [${keyObj.slot}] ${lvlId}/${col}/${file} (${voice}) ← "${text.slice(0, 50)}"`);
+            await synthesizeToMp3(text, voice, model, style, outPath, keyObj.key);
+            keyObj.sent++;
+            keyObj.rpmHits = 0;
             colManifest[docId] = {
               file,
               hash,
@@ -416,37 +504,37 @@ async function main() {
             };
             generatedCount++;
             succeeded = true;
-            // Save manifest incrementally so even unexpected termination preserves progress
             saveManifest(manifest);
-            if (generatedCount < MAX_PER_RUN) {
-              if (generatedCount % CHUNK_SIZE === 0) {
-                console.log(`   ⏸️ أُنجزت دفعة ${CHUNK_SIZE} ملفات (${generatedCount}/${MAX_PER_RUN}) — انتظار ${Math.round(CHUNK_PAUSE_MS / 1000)} ثانية للدقيقة التالية...`);
-                await sleep(CHUNK_PAUSE_MS);
-              } else {
-                await sleep(DELAY_MS);
-              }
+            // Tiny global breather so single-key runs stay smooth while multi-key rotates fast
+            if (generatedCount < MAX_PER_RUN && KEY_POOL.length > 1) {
+              await sleep(1200);
             }
             break;
           } catch (err) {
             if (err instanceof RateLimitError) {
-              if (err.isDaily || rlAttempt >= 2) {
-                console.warn(`⏳ Hit HTTP 429 (${err.isDaily ? 'daily quota exhausted' : 'rate limit persisted'}) — stopping gracefully & saving progress.`);
-                hitRateLimit = true;
-                remainingInCol++;
-                break;
+              if (err.isDaily) {
+                keyObj.exhausted = true;
+                console.warn(`   ⛔ Key "${keyObj.slot}" hit daily quota — switching to next key...`);
+              } else {
+                keyObj.rpmHits++;
+                if (keyObj.rpmHits >= 3) {
+                  keyObj.exhausted = true;
+                  console.warn(`   ⛔ Key "${keyObj.slot}" hit RPM limit 3x — disabling for this run & switching...`);
+                } else {
+                  keyObj.cooldownUntil = Date.now() + RATE_LIMIT_WAIT_MS;
+                  console.warn(`   ⏳ Key "${keyObj.slot}" hit RPM limit — cooldown ${Math.round(RATE_LIMIT_WAIT_MS/1000)}s, rotating to next key...`);
+                }
               }
-              console.warn(`   ⏳ Hit HTTP 429 (RPM) — waiting ${Math.round(RATE_LIMIT_WAIT_MS / 1000)}s then retrying (${rlAttempt + 1}/2)...`);
-              await sleep(RATE_LIMIT_WAIT_MS);
             } else {
-              console.error(`   ❌ Failed ${lvlId}/${col}/${docId}:`, err.message);
+              console.error(`   ❌ Failed ${lvlId}/${col}/${docId} [${keyObj.slot}]:`, err.message);
               errorCount++;
               remainingInCol++;
               break;
             }
           }
         }
-        if (!succeeded && hitRateLimit) {
-          continue;
+        if (!succeeded && !hitRateLimit && KEY_POOL.every(k => k.exhausted)) {
+          hitRateLimit = true;
         }
       }
 
@@ -461,6 +549,7 @@ async function main() {
 
   saveManifest(manifest);
   console.log(`\n📊 Summary: generated=${generatedCount}, skipped=${skippedCount}, deleted=${deletedCount}, errors=${errorCount}, rateLimited=${hitRateLimit}, batchCapped=${hitBatchCap}`);
+  console.log(`🔑 Key usage: ${KEY_POOL.map(k => `${k.slot}=${k.sent}${k.exhausted ? '(exhausted)' : ''}`).join(', ')}`);
 
   // Never fail workflow on 429 or batch cap so generated MP3s + manifest are committed & pushed cleanly
   if (errorCount > 0 && generatedCount === 0 && !hitRateLimit) {

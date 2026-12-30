@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T20:22:35.074Z",
+  "updatedAt": "2026-12-30T20:27:02.738Z",
   "a1": {
     "sentences": {},
     "dictionary": {},
@@ -403,6 +403,48 @@
         "hash": "31daab2130bf",
         "voice": "Charon",
         "updatedAt": "2026-12-30T20:22:35.072Z"
+      },
+      "M84H71rnouq6ea7P4Wky": {
+        "file": "M84H71rnouq6ea7P4Wky.mp3",
+        "hash": "864b864b6bc1",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T20:26:41.302Z"
+      },
+      "MQcT4XgJzvziTR3dV7J2": {
+        "file": "MQcT4XgJzvziTR3dV7J2.mp3",
+        "hash": "404d1f9f61a3",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T20:26:44.819Z"
+      },
+      "Mn1qQQEeR3cExjvABEsR": {
+        "file": "Mn1qQQEeR3cExjvABEsR.mp3",
+        "hash": "f27144a4335b",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T20:26:48.327Z"
+      },
+      "N3hypGfRE9UfC6VqQb5y": {
+        "file": "N3hypGfRE9UfC6VqQb5y.mp3",
+        "hash": "30ce3ffaef21",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T20:26:51.653Z"
+      },
+      "NEbNi1YRuVjAjElvLrjf": {
+        "file": "NEbNi1YRuVjAjElvLrjf.mp3",
+        "hash": "9a87a51437d2",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T20:26:55.110Z"
+      },
+      "Nqpps5RrtUEHqbswC6pF": {
+        "file": "Nqpps5RrtUEHqbswC6pF.mp3",
+        "hash": "14fce28f15ef",
+        "voice": "Kore",
+        "updatedAt": "2026-12-30T20:26:59.331Z"
+      },
+      "Nu5oMd5QqLKTNpLp116O": {
+        "file": "Nu5oMd5QqLKTNpLp116O.mp3",
+        "hash": "a7d9f303543a",
+        "voice": "Kore",
+        "updatedAt": "2026-12-30T20:27:02.736Z"
       }
     },
     "dictionary": {

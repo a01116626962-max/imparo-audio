@@ -1,10 +1,43 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T21:34:38.010Z",
+  "updatedAt": "2026-12-30T21:56:37.175Z",
   "a1": {
-    "sentences": {},
+    "sentences": {
+      "02BXNNfd5eOCIqExNeBS": {
+        "file": "02BXNNfd5eOCIqExNeBS.mp3",
+        "hash": "ee59808a6e00",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T21:56:10.599Z"
+      },
+      "0BPlZ55Xjn2G2rl4vjv7": {
+        "file": "0BPlZ55Xjn2G2rl4vjv7.mp3",
+        "hash": "216134a6ad4b",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T21:56:13.631Z"
+      },
+      "0T7CGpAPYUhstlJbKThj": {
+        "file": "0T7CGpAPYUhstlJbKThj.mp3",
+        "hash": "81b5fce2e169",
+        "voice": "Kore",
+        "updatedAt": "2026-12-30T21:56:17.326Z"
+      },
+      "0bPpfVCcopq4yy2UOvRB": {
+        "file": "0bPpfVCcopq4yy2UOvRB.mp3",
+        "hash": "f4d93ff1c9cc",
+        "voice": "Kore",
+        "updatedAt": "2026-12-30T21:56:20.898Z"
+      },
+      "0gA6oGU8k58PCVNpXlrw": {
+        "file": "0gA6oGU8k58PCVNpXlrw.mp3",
+        "hash": "43e503eb031f",
+        "voice": "Puck",
+        "updatedAt": "2026-12-30T21:56:25.825Z"
+      }
+    },
     "dictionary": {},
-    "meta": {}
+    "meta": {
+      "sentences_pending": true
+    }
   },
   "a2": {
     "sentences": {

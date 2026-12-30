@@ -1,86 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T16:06:56.737Z",
+  "updatedAt": null,
   "a1": {
-    "sentences": {
-      "02BXNNfd5eOCIqExNeBS": {
-        "file": "02BXNNfd5eOCIqExNeBS.mp3",
-        "hash": "a7b82c737fdc",
-        "voice": "Aoede",
-        "updatedAt": "2026-12-30T14:39:26.258Z"
-      },
-      "0BPlZ55Xjn2G2rl4vjv7": {
-        "file": "0BPlZ55Xjn2G2rl4vjv7.mp3",
-        "hash": "b76d3bb35a81",
-        "voice": "Puck",
-        "updatedAt": "2026-12-30T14:39:31.503Z"
-      },
-      "0T7CGpAPYUhstlJbKThj": {
-        "file": "0T7CGpAPYUhstlJbKThj.mp3",
-        "hash": "56f37425c45e",
-        "voice": "Kore",
-        "updatedAt": "2026-12-30T14:39:36.865Z"
-      },
-      "0bPpfVCcopq4yy2UOvRB": {
-        "file": "0bPpfVCcopq4yy2UOvRB.mp3",
-        "hash": "719d392420f0",
-        "voice": "Kore",
-        "updatedAt": "2026-12-30T14:39:42.083Z"
-      },
-      "0gA6oGU8k58PCVNpXlrw": {
-        "file": "0gA6oGU8k58PCVNpXlrw.mp3",
-        "hash": "6a48ef509511",
-        "voice": "Puck",
-        "updatedAt": "2026-12-30T14:39:47.009Z"
-      },
-      "0oAMsUZCEOVbQDObGfBO": {
-        "file": "0oAMsUZCEOVbQDObGfBO.mp3",
-        "hash": "cb800eea73f3",
-        "voice": "Kore",
-        "updatedAt": "2026-12-30T14:39:53.758Z"
-      }
-    },
+    "sentences": {},
     "dictionary": {},
-    "meta": {
-      "sentences_pending": true
-    }
+    "meta": {}
   },
   "a2": {
-    "sentences": {
-      "02gqhxEVfxd6bc48U7wB": {
-        "file": "02gqhxEVfxd6bc48U7wB.mp3",
-        "hash": "4dc7f8962470",
-        "voice": "Puck",
-        "updatedAt": "2026-12-30T16:03:20.737Z"
-      },
-      "0XN6pvFGfYm9T5trA7sW": {
-        "file": "0XN6pvFGfYm9T5trA7sW.mp3",
-        "hash": "451ee58f8ee5",
-        "voice": "Charon",
-        "updatedAt": "2026-12-30T16:03:25.956Z"
-      },
-      "0vEaueg6kbMPdKoaBRBh": {
-        "file": "0vEaueg6kbMPdKoaBRBh.mp3",
-        "hash": "9ea7fbb367d5",
-        "voice": "Kore",
-        "updatedAt": "2026-12-30T16:06:53.661Z"
-      },
-      "0xGONaAS8XpMDIIuoszI": {
-        "file": "0xGONaAS8XpMDIIuoszI.mp3",
-        "hash": "a8555592fc1e",
-        "voice": "Charon",
-        "updatedAt": "2026-12-30T15:35:10.294Z"
-      },
-      "18ELvBd99KY3TeCZke6k": {
-        "file": "18ELvBd99KY3TeCZke6k.mp3",
-        "hash": "5fb77562d58f",
-        "voice": "Puck",
-        "updatedAt": "2026-12-30T15:35:15.785Z"
-      }
-    },
+    "sentences": {},
     "dictionary": {},
-    "meta": {
-      "sentences_pending": true
-    }
+    "meta": {}
   }
 }

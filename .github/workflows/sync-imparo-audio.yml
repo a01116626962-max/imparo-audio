@@ -1,0 +1,98 @@
+name: Sync Imparo Gemini 3.8 TTS Audio
+
+on:
+  push:
+    paths:
+      - '*.zip'
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      level:
+        description: 'المستوى (all / a1 / a2)'
+        required: false
+        default: 'all'
+        type: choice
+        options: [all, a1, a2]
+      collection:
+        description: 'النوع (all / sentences / dictionary)'
+        required: false
+        default: 'all'
+        type: choice
+        options: [all, sentences, dictionary]
+      max_items:
+        description: 'الحد الأقصى لعدد الملفات'
+        required: false
+        default: '40'
+        type: string
+      force_rescan:
+        description: 'تجاهل meta/sync وفحص الكل'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-imparo-audio
+  cancel-in-progress: false
+
+jobs:
+  sync-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Auto-extract uploaded ZIP
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -gt 0 ]; then
+            for z in "${zips[@]}"; do
+              unzip -o "$z" -x ".github/*"
+              rm -f "$z"
+            done
+            git config user.name "imparo-audio-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            if [ -n "$(git status --porcelain)" ]; then
+              git commit -m "chore: extract repo files [skip ci]"
+              git push
+            fi
+          fi
+
+      - name: Setup Node.js 20
+        if: github.event_name != 'push'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify ffmpeg
+        if: github.event_name != 'push'
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Sync Gemini 3.8 TTS Audio
+        if: github.event_name != 'push'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET_LEVEL: ${{ inputs.level || 'all' }}
+          TARGET_COLLECTION: ${{ inputs.collection || 'all' }}
+          MAX_PER_RUN: ${{ inputs.max_items || '40' }}
+          FORCE_RESCAN: ${{ inputs.force_rescan || 'false' }}
+        run: node scripts/sync_audio.mjs
+
+      - name: Commit and push audio updates
+        if: github.event_name != 'push'
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "imparo-audio-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(audio): sync Gemini 3.8 TTS audio [skip ci]"
+            git push
+          fi

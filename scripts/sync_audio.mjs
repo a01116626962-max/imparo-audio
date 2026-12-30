@@ -1,0 +1,385 @@
+// Imparo Gemini 3.8 TTS Audio Sync Engine (A1 & A2)
+// Zero npm dependencies — runs natively on Node.js 20+ with ffmpeg.
+// Strict Gemini 3.8 TTS API contract: v1beta, speechMetadata.style, no systemInstruction, PCM 24kHz -> MP3 64k.
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+if (!GEMINI_API_KEY) {
+  console.error('❌ Missing GEMINI_API_KEY environment variable (set it in GitHub Repository Secrets).');
+  process.exit(1);
+}
+
+const SENTENCE_MODEL = process.env.GEMINI_SENTENCE_MODEL || 'gemini-3.8-flash-tts';
+const DICT_MODEL = process.env.GEMINI_DICT_MODEL || 'gemini-3.8-flash-lite-tts';
+const TARGET_LEVEL = (process.env.TARGET_LEVEL || 'all').toLowerCase();       // all | a1 | a2
+const TARGET_COLLECTION = (process.env.TARGET_COLLECTION || 'all').toLowerCase(); // all | sentences | dictionary
+const MAX_PER_RUN = Math.max(1, parseInt(process.env.MAX_PER_RUN || '40', 10) || 40);
+const DELAY_MS = Math.max(500, parseInt(process.env.DELAY_MS || '3000', 10) || 3000);
+const FORCE_RESCAN = process.env.FORCE_RESCAN === 'true';
+
+const VOICES = ['Puck', 'Aoede', 'Kore', 'Charon'];
+
+const STYLES = {
+  sentences: 'conversational native Italian, natural everyday rhythm, smooth word linking, subtle breath, authentic intonation without robotic pauses',
+  dictionary: 'clear, natural native Italian single-word pronunciation, calm and articulate'
+};
+
+const LEVELS = {
+  a1: {
+    id: 'a1',
+    projectId: 'imparo-53eea',
+    apiKey: 'AIzaSyA0Ca2fqu7Pw80sKhXVuqaz5h3UIaau_LQ',
+    userId: 'ahmed_imparo_53eea_x7k9m2p4q8w3_admin'
+  },
+  a2: {
+    id: 'a2',
+    projectId: 'a222-912ce',
+    apiKey: 'AIzaSyAViYDMBtjyUz8OrqlYQ2JmLroYNacEsGw',
+    userId: 'ahmed_imparo_53eea_x7k9m2p4q8w3_admin'
+  }
+};
+
+const ROOT = process.cwd();
+const MANIFEST_PATH = path.join(ROOT, 'audio_manifest.json');
+
+function sha256(str) {
+  return crypto.createHash('sha256').update(String(str)).digest('hex');
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function pickVoice(levelId, col, docId) {
+  const h = sha256(`${levelId}:${col}:${docId}`);
+  const idx = parseInt(h.slice(0, 8), 16) % VOICES.length;
+  return VOICES[idx];
+}
+
+function safeAudioFilename(col, docId) {
+  if (col === 'sentences') {
+    // Firestore auto-IDs are alphanumeric; still sanitize defensively
+    const clean = String(docId).replace(/[^A-Za-z0-9_-]/g, '_');
+    return `${clean}.mp3`;
+  }
+  // Dictionary IDs contain Italian accents (è, perché) and apostrophes (l'acqua) -> deterministic ASCII filename
+  return `d_${sha256(docId).slice(0, 16)}.mp3`;
+}
+
+function loadManifest() {
+  const emptyLevel = () => ({ sentences: {}, dictionary: {}, meta: {} });
+  if (!fs.existsSync(MANIFEST_PATH)) {
+    return { version: 1, updatedAt: null, a1: emptyLevel(), a2: emptyLevel() };
+  }
+  try {
+    const raw = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+    raw.version = 1;
+    for (const lvl of ['a1', 'a2']) {
+      if (!raw[lvl]) raw[lvl] = emptyLevel();
+      if (!raw[lvl].sentences) raw[lvl].sentences = {};
+      if (!raw[lvl].dictionary) raw[lvl].dictionary = {};
+      if (!raw[lvl].meta) raw[lvl].meta = {};
+    }
+    return raw;
+  } catch (e) {
+    console.warn('⚠️ Failed to parse existing audio_manifest.json, starting fresh:', e.message);
+    return { version: 1, updatedAt: null, a1: emptyLevel(), a2: emptyLevel() };
+  }
+}
+
+function saveManifest(manifest) {
+  manifest.updatedAt = new Date().toISOString();
+  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+}
+
+function readFsString(fields, key) {
+  if (!fields || !fields[key]) return '';
+  return String(fields[key].stringValue ?? '').trim();
+}
+
+async function fetchJson(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const text = await res.text();
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch {}
+  return { ok: res.ok, status: res.status, json, text };
+}
+
+async function fetchSyncMeta(cfg) {
+  const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${cfg.userId}/meta/sync?key=${cfg.apiKey}`;
+  const res = await fetchJson(url);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Firestore meta/sync HTTP ${res.status}: ${res.text.slice(0, 200)}`);
+  const f = res.json?.fields || {};
+  return {
+    sentences_rev: readFsString(f, 'sentences_rev'),
+    dict_rev: readFsString(f, 'dict_rev')
+  };
+}
+
+async function fetchFirestoreCollection(cfg, colName) {
+  const docs = new Map();
+  let pageToken = '';
+  while (true) {
+    const base = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${cfg.userId}/${colName}?pageSize=300&key=${cfg.apiKey}`;
+    const url = pageToken ? `${base}&pageToken=${encodeURIComponent(pageToken)}` : base;
+    const res = await fetchJson(url);
+    if (!res.ok) {
+      throw new Error(`Firestore ${cfg.id}/${colName} HTTP ${res.status}: ${res.text.slice(0, 240)}`);
+    }
+    const list = res.json?.documents || [];
+    for (const doc of list) {
+      const fullName = doc.name || '';
+      const docId = fullName.substring(fullName.lastIndexOf('/') + 1);
+      if (!docId) continue;
+      const fields = doc.fields || {};
+      const text = colName === 'sentences'
+        ? readFsString(fields, 'italian')
+        : (readFsString(fields, 'word') || docId);
+      if (text) docs.set(docId, text);
+    }
+    pageToken = res.json?.nextPageToken || '';
+    if (!pageToken) break;
+  }
+  return docs;
+}
+
+class RateLimitError extends Error {
+  constructor(msg) { super(msg); this.name = 'RateLimitError'; }
+}
+
+async function synthesizeToMp3(text, voice, model, style, outMp3Path) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const body = {
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          {
+            text,
+            speechMetadata: { style }
+          }
+        ]
+      }
+    ],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: {
+        voiceConfig: {
+          prebuiltVoiceConfig: {
+            voiceName: voice
+          }
+        }
+      }
+    }
+  };
+
+  let lastErr = null;
+  for (let attempt = 0; attempt <= 2; attempt++) {
+    try {
+      const res = await fetchJson(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': GEMINI_API_KEY
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(45000)
+      });
+
+      if (res.status === 429) {
+        throw new RateLimitError(`Gemini TTS HTTP 429 (Quota/Rate limit): ${res.text.slice(0, 200)}`);
+      }
+      if (res.status >= 500 && res.status < 600) {
+        throw new Error(`Transient HTTP ${res.status}: ${res.text.slice(0, 200)}`);
+      }
+      if (!res.ok) {
+        // Non-retryable 4xx (e.g. 400 invalid argument)
+        const e = new Error(`Gemini TTS HTTP ${res.status}: ${res.text.slice(0, 300)}`);
+        e.fatal = true;
+        throw e;
+      }
+
+      const b64 = res.json?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (!b64 || typeof b64 !== 'string') {
+        throw new Error('Gemini TTS response missing candidates[0].content.parts[0].inlineData.data');
+      }
+
+      const pcmBuf = Buffer.from(b64, 'base64');
+      if (pcmBuf.length < 100) {
+        throw new Error(`Audio PCM buffer too small (${pcmBuf.length} bytes)`);
+      }
+
+      fs.mkdirSync(path.dirname(outMp3Path), { recursive: true });
+      const tmpPcm = path.join(os.tmpdir(), `imparo_${Date.now()}_${Math.random().toString(36).slice(2)}.pcm`);
+      const tmpMp3 = outMp3Path + '.tmp.mp3';
+      try {
+        fs.writeFileSync(tmpPcm, pcmBuf);
+        await execFileAsync('ffmpeg', [
+          '-y', '-loglevel', 'error',
+          '-f', 's16le', '-ar', '24000', '-ac', '1',
+          '-i', tmpPcm,
+          '-b:a', '64k',
+          tmpMp3
+        ]);
+        fs.renameSync(tmpMp3, outMp3Path);
+      } finally {
+        try { fs.unlinkSync(tmpPcm); } catch {}
+        try { if (fs.existsSync(tmpMp3)) fs.unlinkSync(tmpMp3); } catch {}
+      }
+      return;
+    } catch (err) {
+      if (err instanceof RateLimitError) throw err;
+      if (err.fatal) throw err;
+      lastErr = err;
+      if (attempt < 2) {
+        const waitMs = 2000 * Math.pow(2, attempt);
+        console.warn(`   ↻ Retry ${attempt + 1}/2 in ${waitMs}ms after: ${err.message}`);
+        await sleep(waitMs);
+      }
+    }
+  }
+  throw lastErr || new Error('Unknown TTS error');
+}
+
+async function main() {
+  const manifest = loadManifest();
+  const levelsToRun = TARGET_LEVEL === 'all' ? ['a1', 'a2'] : [TARGET_LEVEL].filter(l => LEVELS[l]);
+  const colsToRun = TARGET_COLLECTION === 'all' ? ['sentences', 'dictionary'] : [TARGET_COLLECTION].filter(c => c === 'sentences' || c === 'dictionary');
+
+  console.log(`🚀 Imparo Audio Sync | levels=${levelsToRun.join(',')} | collections=${colsToRun.join(',')} | max=${MAX_PER_RUN}`);
+
+  let generatedCount = 0;
+  let deletedCount = 0;
+  let skippedCount = 0;
+  let errorCount = 0;
+  let hitRateLimit = false;
+  let hitBatchCap = false;
+
+  for (const lvlId of levelsToRun) {
+    const cfg = LEVELS[lvlId];
+    const lvlManifest = manifest[lvlId];
+    let remoteMeta = null;
+    try {
+      remoteMeta = await fetchSyncMeta(cfg);
+    } catch (e) {
+      console.warn(`⚠️ [${lvlId}] meta/sync check failed (continuing with full scan):`, e.message);
+    }
+
+    for (const col of colsToRun) {
+      if (hitRateLimit) break;
+
+      const revKey = col === 'sentences' ? 'sentences_rev' : 'dict_rev';
+      const pendingKey = col === 'sentences' ? 'sentences_pending' : 'dict_pending';
+      const remoteRev = remoteMeta ? remoteMeta[revKey] : '';
+      const lastSyncedRev = lvlManifest.meta[revKey] || '';
+      const hadPending = !!lvlManifest.meta[pendingKey];
+
+      if (!FORCE_RESCAN && remoteRev && remoteRev === lastSyncedRev && !hadPending) {
+        console.log(`⚡ [${lvlId}/${col}] Unchanged (meta/sync rev=${remoteRev}) — 0 collection reads!`);
+        continue;
+      }
+
+      console.log(`📥 [${lvlId}/${col}] Reading Firestore...`);
+      const remoteDocs = await fetchFirestoreCollection(cfg, col);
+      console.log(`   Found ${remoteDocs.size} items in Firestore.`);
+
+      const colManifest = lvlManifest[col];
+      const colDir = path.join(ROOT, lvlId, col);
+      fs.mkdirSync(colDir, { recursive: true });
+
+      // 1) Prune deleted Firestore documents
+      for (const existingId of Object.keys(colManifest)) {
+        if (!remoteDocs.has(existingId)) {
+          const oldFile = colManifest[existingId]?.file || safeAudioFilename(col, existingId);
+          const fullPath = path.join(colDir, oldFile);
+          if (fs.existsSync(fullPath)) {
+            try { fs.unlinkSync(fullPath); } catch {}
+          }
+          delete colManifest[existingId];
+          deletedCount++;
+          console.log(`   🗑️ Deleted removed audio: ${lvlId}/${col}/${oldFile}`);
+        }
+      }
+
+      // 2) Generate missing or changed items
+      const model = col === 'sentences' ? SENTENCE_MODEL : DICT_MODEL;
+      const style = STYLES[col];
+      let remainingInCol = 0;
+
+      for (const [docId, text] of remoteDocs.entries()) {
+        const voice = pickVoice(lvlId, col, docId);
+        const file = safeAudioFilename(col, docId);
+        const outPath = path.join(colDir, file);
+        const hash = sha256(`${text}|${voice}|${model}|${style}`).slice(0, 12);
+
+        const prev = colManifest[docId];
+        if (prev && prev.hash === hash && prev.file === file && fs.existsSync(outPath)) {
+          skippedCount++;
+          continue;
+        }
+
+        if (hitRateLimit || generatedCount >= MAX_PER_RUN) {
+          remainingInCol++;
+          if (generatedCount >= MAX_PER_RUN) hitBatchCap = true;
+          continue;
+        }
+
+        try {
+          console.log(`   🎙️ [${generatedCount + 1}/${MAX_PER_RUN}] ${lvlId}/${col}/${file} (${voice}) ← "${text.slice(0, 50)}"`);
+          await synthesizeToMp3(text, voice, model, style, outPath);
+          colManifest[docId] = {
+            file,
+            hash,
+            voice,
+            updatedAt: new Date().toISOString()
+          };
+          generatedCount++;
+          // Save manifest incrementally so even unexpected termination preserves progress
+          saveManifest(manifest);
+          if (generatedCount < MAX_PER_RUN) {
+            await sleep(DELAY_MS);
+          }
+        } catch (err) {
+          if (err instanceof RateLimitError) {
+            console.warn(`⏳ Hit HTTP 429 rate limit — stopping gracefully & saving progress.`);
+            hitRateLimit = true;
+            remainingInCol++;
+          } else {
+            console.error(`   ❌ Failed ${lvlId}/${col}/${docId}:`, err.message);
+            errorCount++;
+            remainingInCol++;
+          }
+        }
+      }
+
+      lvlManifest.meta[pendingKey] = remainingInCol > 0;
+      if (remoteRev && remainingInCol === 0) {
+        lvlManifest.meta[revKey] = remoteRev;
+      }
+      saveManifest(manifest);
+      console.log(`✅ [${lvlId}/${col}] Done | remaining=${remainingInCol}`);
+    }
+  }
+
+  saveManifest(manifest);
+  console.log(`\n📊 Summary: generated=${generatedCount}, skipped=${skippedCount}, deleted=${deletedCount}, errors=${errorCount}, rateLimited=${hitRateLimit}, batchCapped=${hitBatchCap}`);
+
+  // Never fail workflow on 429 or batch cap so generated MP3s + manifest are committed & pushed cleanly
+  if (errorCount > 0 && generatedCount === 0 && !hitRateLimit) {
+    process.exitCode = 1;
+  }
+}
+
+main().catch(err => {
+  console.error('💥 Fatal error:', err);
+  process.exit(1);
+});

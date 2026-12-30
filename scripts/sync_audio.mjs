@@ -341,7 +341,7 @@ async function synthesizeToMp3(text, voice, model, style, outMp3Path, apiKey) {
               '-y', '-loglevel', 'error',
               '-f', 's16le', '-ar', String(sampleRate), '-ac', String(channels),
               '-i', tmpIn,
-              '-af', 'afade=t=in:st=0:d=0.015',
+              '-af', 'adelay=120|120,apad=pad_dur=0.12',
               '-b:a', '64k',
               tmpMp3
             ];

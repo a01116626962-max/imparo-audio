@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Imparo Audio Lab — تجربة النطق الإيطالي</title>
+  <title>Imparo Audio Lab — مقارنة Edge TTS و Gemini TTS</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -54,7 +54,7 @@
           <h1 class="text-xl font-bold tracking-tight">Imparo Audio Lab</h1>
         </div>
         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-          تجربة تشغيل ملفات Edge TTS MP3 مع Fallback تلقائي للمتصفح
+          مقارنة مباشرة بين Gemini TTS و Edge TTS وصوت المتصفح
         </p>
       </div>
       <button id="themeToggle" type="button" aria-label="تبديل المظهر"
@@ -68,7 +68,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <!-- Mode toggle -->
         <div>
-          <span class="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">وضع التشغيل</span>
+          <span class="block text-xs text-slate-500 dark:text-slate-400 mb-1.5">الوضع الافتراضي</span>
           <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
             <button id="modeSmartBtn" type="button"
               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-500 text-white shadow-sm">
@@ -95,7 +95,7 @@
       <!-- Local MP3 Uploader -->
       <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div class="text-xs text-slate-600 dark:text-slate-400">
-          <span id="mp3StatusText">المسار الافتراضي: <code class="font-latin text-sky-600 dark:text-sky-400">./audio/sentences/&lt;id&gt;.mp3</code></span>
+          <span id="mp3StatusText">المسارات: <code dir="ltr" class="font-latin text-violet-500 dark:text-violet-400">./audio/gemini/</code> و <code dir="ltr" class="font-latin text-sky-600 dark:text-sky-400">./audio/sentences/</code></span>
         </div>
         <div class="flex items-center gap-2">
           <label for="mp3FileInput"
@@ -113,7 +113,7 @@
       <!-- Status info strip -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 rounded-xl px-3 py-2">
         <span id="browserVoiceInfo">جاري فحص أصوات المتصفح الإيطالية...</span>
-        <span id="lastEngineInfo" class="font-semibold text-sky-600 dark:text-sky-400">جاهز للتجربة</span>
+        <span id="lastEngineInfo" class="font-semibold text-sky-600 dark:text-sky-400">جاهز للمقارنة</span>
       </div>
     </section>
 
@@ -132,25 +132,25 @@
         id: 's1',
         italian: 'Scusa, sai a che ora parte il prossimo treno per Milano?',
         arabic: 'لو سمحت، تعرف القطر الجاي لميلانو بيطلع الساعة كام؟',
-        note: 'مجهزة بملف MP3 بعد تشغيل السكربت'
+        note: 'قارن الإيقاع والتنغيم بين Gemini و Edge'
       },
       {
         id: 's2',
         italian: 'Devo ancora finire di studiare prima di uscire con gli amici.',
         arabic: 'لسه لازم أخلص مذاكرة قبل ما أخرج مع صحابي.',
-        note: 'مجهزة بملف MP3 بعد تشغيل السكربت'
+        note: 'قارن دمج الكلمات القصيرة وسلاسة الجملة'
       },
       {
         id: 's3',
         italian: 'Non ho capito bene questa frase, puoi ripeterla più lentamente?',
         arabic: 'مفهمتش الجملة دي كويس، ممكن تعيدها أبطأ شوية؟',
-        note: 'مجهزة بملف MP3 بعد تشغيل السكربت'
+        note: 'قارن الوقفة بعد الفاصلة ونغمة السؤال'
       },
       {
         id: 's4',
         italian: 'Ieri sera siamo andati in un ristorante vicino al centro.',
         arabic: 'إمبارح بالليل رحنا مطعم قريب من وسط البلد.',
-        note: 'مجهزة بملف MP3 بعد تشغيل السكربت'
+        note: 'قارن الطبيعية الصوتية والنطق العفوي'
       },
       {
         id: 's5',
@@ -165,8 +165,8 @@
       mode: 'smart', // 'smart' | 'browser'
       speed: 1,
       activeId: null,
-      activeEngine: null, // 'mp3' | 'browser'
-      cardStatus: {}, // id -> { label, type: 'idle' | 'mp3' | 'fallback' }
+      activeEngine: null, // 'gemini' | 'edge' | 'browser'
+      cardStatus: {}, // id -> { label, type: 'gemini' | 'edge' | 'fallback' }
       uploadedMp3s: {}, // id -> objectURL
       italianVoice: null,
       audioEl: null,
@@ -211,7 +211,7 @@
 
       state.italianVoice = preferred;
       if (preferred) {
-        browserVoiceInfo.textContent = `صوت المتصفح المختار: ${preferred.name} (${italianVoices.length} صوت متاح)`;
+        browserVoiceInfo.textContent = `صوت المتصفح: ${preferred.name} (${italianVoices.length} صوت متاح)`;
       } else {
         browserVoiceInfo.textContent = 'لم يتم العثور على صوت إيطالي محلي في المتصفح';
       }
@@ -278,30 +278,37 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function playSentence(id, forceBrowser = false) {
+    function playSentence(id, engine = 'gemini') {
       const sentence = SENTENCES.find(s => s.id === id);
       if (!sentence) return;
 
-      if (state.activeId === id && !forceBrowser) {
+      if (state.activeId === id && state.activeEngine === engine) {
         stopPlayback();
         return;
       }
 
       stopPlayback();
 
-      if (forceBrowser || state.mode === 'browser') {
+      if (engine === 'browser' || state.mode === 'browser') {
         speakWithBrowser(sentence, false);
         return;
       }
 
-      const mp3Url = state.uploadedMp3s[id] || `./audio/sentences/${id}.mp3`;
+      const mp3Url = engine === 'gemini'
+        ? (state.uploadedMp3s[`gemini_${id}`] || `./audio/gemini/${id}.mp3`)
+        : (state.uploadedMp3s[id] || `./audio/sentences/${id}.mp3`);
+
       const audio = new Audio(mp3Url);
       audio.playbackRate = state.speed;
       state.audioEl = audio;
       state.activeId = id;
-      state.activeEngine = 'mp3';
-      state.cardStatus[id] = { label: 'Edge TTS MP3', type: 'mp3' };
-      lastEngineInfo.textContent = `يعمل الآن بملف Edge TTS MP3 (${id})`;
+      state.activeEngine = engine;
+      state.cardStatus[id] = engine === 'gemini'
+        ? { label: 'Gemini TTS', type: 'gemini' }
+        : { label: 'Edge TTS', type: 'edge' };
+      lastEngineInfo.textContent = engine === 'gemini'
+        ? `يعمل الآن بـ Gemini TTS (${id})`
+        : `يعمل الآن بـ Edge TTS (${id})`;
       renderSentences();
 
       audio.onended = () => {
@@ -324,26 +331,34 @@
       audio.play().catch(fallbackHandler);
     }
 
+    function eqMarkup() {
+      return '<span class="inline-flex items-end gap-0.5 h-3.5"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>';
+    }
+
     function renderSentences() {
       sentenceListEl.innerHTML = SENTENCES.map((item) => {
         const isPlaying = state.activeId === item.id;
+        const isGeminiActive = isPlaying && state.activeEngine === 'gemini';
+        const isEdgeActive = isPlaying && state.activeEngine === 'edge';
+        const isBrowserActive = isPlaying && state.activeEngine === 'browser';
         const status = state.cardStatus[item.id];
-        const hasUploaded = Boolean(state.uploadedMp3s[item.id]);
 
         let badgeHtml = '';
         if (status) {
-          const badgeClass = status.type === 'mp3'
-            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-            : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20';
+          const badgeClass = status.type === 'gemini'
+            ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/20'
+            : status.type === 'edge'
+              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20';
           badgeHtml = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeClass}">${status.label}</span>`;
-        } else if (hasUploaded) {
-          badgeHtml = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20">MP3 محمّل</span>`;
         } else if (item.isFallbackDemo) {
           badgeHtml = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300/60 dark:border-slate-700">اختبار Fallback</span>`;
         }
 
         const activeRing = isPlaying
-          ? 'border-sky-500 dark:border-sky-400 ring-1 ring-sky-500/30'
+          ? (isGeminiActive
+              ? 'border-violet-500 dark:border-violet-400 ring-1 ring-violet-500/30'
+              : 'border-sky-500 dark:border-sky-400 ring-1 ring-sky-500/30')
           : 'border-slate-200 dark:border-slate-800';
 
         return `
@@ -361,22 +376,32 @@
             </p>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <div class="flex items-center gap-2">
-                <button type="button" data-action="play" data-id="${item.id}"
-                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-                    isPlaying
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-action="gemini" data-id="${item.id}"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                    isGeminiActive
+                      ? 'bg-violet-500 text-white shadow-sm'
+                      : 'bg-violet-500/15 text-violet-600 dark:text-violet-400 hover:bg-violet-500 hover:text-white'
+                  }">
+                  ${isGeminiActive ? eqMarkup() + '<span>إيقاف</span>' : '<span>▶ Gemini</span>'}
+                </button>
+
+                <button type="button" data-action="edge" data-id="${item.id}"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                    isEdgeActive
                       ? 'bg-sky-500 text-white shadow-sm'
                       : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 hover:bg-sky-500 hover:text-white'
                   }">
-                  ${isPlaying
-                    ? '<span class="inline-flex items-end gap-0.5 h-3.5"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span><span>إيقاف</span>'
-                    : '<span>▶ استماع</span>'
-                  }
+                  ${isEdgeActive ? eqMarkup() + '<span>إيقاف</span>' : '<span>▶ Edge</span>'}
                 </button>
 
                 <button type="button" data-action="browser" data-id="${item.id}"
-                  class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
-                  مقارنة بصوت المتصفح
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                    isBrowserActive
+                      ? 'bg-amber-500 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
+                  }">
+                  ${isBrowserActive ? eqMarkup() + '<span>إيقاف</span>' : '<span>المتصفح</span>'}
                 </button>
               </div>
               <span class="text-[11px] text-slate-400 dark:text-slate-500">${item.note}</span>
@@ -390,8 +415,9 @@
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const { action, id } = btn.dataset;
-      if (action === 'play') playSentence(id, false);
-      if (action === 'browser') playSentence(id, true);
+      if (action === 'gemini' || action === 'edge' || action === 'browser') {
+        playSentence(id, action);
+      }
     });
 
     function updateModeUI() {

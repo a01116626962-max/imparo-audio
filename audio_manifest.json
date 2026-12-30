@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T17:45:29.087Z",
+  "updatedAt": "2026-12-30T17:50:56.653Z",
   "a1": {
     "sentences": {},
     "dictionary": {},
@@ -127,6 +127,18 @@
         "hash": "6bd75ebfb214",
         "voice": "Puck",
         "updatedAt": "2026-12-30T17:45:26.018Z"
+      },
+      "6fz75Sjhhw31gQQtohZA": {
+        "file": "6fz75Sjhhw31gQQtohZA.mp3",
+        "hash": "2eae29b26af9",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T17:50:51.370Z"
+      },
+      "6spO8CPZqYISZ4uI4Otb": {
+        "file": "6spO8CPZqYISZ4uI4Otb.mp3",
+        "hash": "2d6053c66423",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-30T17:50:56.648Z"
       }
     },
     "dictionary": {},

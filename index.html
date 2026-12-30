@@ -281,6 +281,7 @@
 
       <div class="meta-line">
         <button id="btnCheckCoverage" class="btn btn-secondary btn-sm">🔍 فحص الفجوة مع Firestore</button>
+        <button id="btnPurgeCdn" class="btn btn-secondary btn-sm">🧹 مسح كاش jsDelivr</button>
         <span id="coverageHint">لا يقرأ Firestore إلا عند الضغط</span>
       </div>
       <div id="coverageBox" class="progress-list hidden"></div>
@@ -308,6 +309,15 @@
             <option value="all">الكل (جمل + قاموس)</option>
             <option value="sentences">جمل فقط</option>
             <option value="dictionary">قاموس فقط</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="optKeySlot">مفتاح Gemini لهذه الدفعة</label>
+          <select id="optKeySlot">
+            <option value="primary">الأساسي (GEMINI_API_KEY)</option>
+            <option value="backup_1">احتياطي 1 (GEMINI_API_KEY_2)</option>
+            <option value="backup_2">احتياطي 2 (GEMINI_API_KEY_3)</option>
+            <option value="backup_3">احتياطي 3 (GEMINI_API_KEY_4)</option>
           </select>
         </div>
         <div class="field">
@@ -697,7 +707,8 @@
             level: $('optLevel').value,
             collection: $('optCollection').value,
             max_items: String(Math.max(1, Math.min(200, parseInt($('optMax').value || '40', 10) || 40))),
-            force_rescan: $('optForce').checked
+            force_rescan: $('optForce').checked,
+            key_slot: $('optKeySlot').value
           }
         };
         const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
@@ -804,6 +815,36 @@
     });
     $('btnTrigger').addEventListener('click', triggerWorkflow);
     $('btnCheckCoverage').addEventListener('click', checkCoverage);
+    async function purgeAllJsdelivr() {
+      const btn = $('btnPurgeCdn');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري مسح الكاش...';
+      const paths = [`/gh/${REPO_OWNER}/${REPO_NAME}@main/audio_manifest.json`];
+      if (manifestData) {
+        for (const lvl of ['a1', 'a2']) {
+          for (const col of ['sentences', 'dictionary']) {
+            for (const entry of Object.values(manifestData[lvl]?.[col] || {})) {
+              if (entry?.file) paths.push(`/gh/${REPO_OWNER}/${REPO_NAME}@main/${lvl}/${col}/${entry.file}`);
+            }
+          }
+        }
+      }
+      let ok = 0;
+      const chunkSize = 8;
+      for (let i = 0; i < paths.length; i += chunkSize) {
+        const chunk = paths.slice(i, i + chunkSize);
+        const results = await Promise.allSettled(
+          chunk.map(p => fetch(`https://purge.jsdelivr.net${p}`, { mode: 'no-cors' }))
+        );
+        ok += results.filter(r => r.status === 'fulfilled').length;
+        btn.textContent = `⏳ ${ok}/${paths.length}`;
+      }
+      btn.disabled = false;
+      btn.textContent = '🧹 مسح كاش jsDelivr';
+      showNotice(`✅ تم إرسال أمر مسح كاش jsDelivr لـ ${ok} رابط (المانيفست + كل الملفات). انتظر 20 ثانية ثم امسح كاش موقع المراجعة.`, 'ok');
+    }
+    $('btnPurgeCdn').addEventListener('click', purgeAllJsdelivr);
+
     $('searchInput').addEventListener('input', renderAudioList);
     $('filterLevel').addEventListener('change', renderAudioList);
     $('filterCol').addEventListener('change', renderAudioList);

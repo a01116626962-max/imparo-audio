@@ -23,6 +23,9 @@ const TARGET_LEVEL = (process.env.TARGET_LEVEL || 'all').toLowerCase();       //
 const TARGET_COLLECTION = (process.env.TARGET_COLLECTION || 'all').toLowerCase(); // all | sentences | dictionary
 const MAX_PER_RUN = Math.max(1, parseInt(process.env.MAX_PER_RUN || '40', 10) || 40);
 const DELAY_MS = Math.max(500, parseInt(process.env.DELAY_MS || '3000', 10) || 3000);
+const CHUNK_SIZE = Math.max(1, parseInt(process.env.CHUNK_SIZE || '5', 10) || 5);
+const CHUNK_PAUSE_MS = Math.max(5000, parseInt(process.env.CHUNK_PAUSE_MS || '62000', 10) || 62000);
+const RATE_LIMIT_WAIT_MS = Math.max(10000, parseInt(process.env.RATE_LIMIT_WAIT_MS || '65000', 10) || 65000);
 const FORCE_RESCAN = process.env.FORCE_RESCAN === 'true';
 
 const VOICES = ['Puck', 'Aoede', 'Kore', 'Charon'];
@@ -153,7 +156,7 @@ async function fetchFirestoreCollection(cfg, colName) {
 }
 
 class RateLimitError extends Error {
-  constructor(msg) { super(msg); this.name = 'RateLimitError'; }
+  constructor(msg, isDaily = false) { super(msg); this.name = 'RateLimitError'; this.isDaily = isDaily; }
 }
 
 
@@ -249,7 +252,8 @@ async function synthesizeToMp3(text, voice, model, style, outMp3Path) {
       });
 
       if (res.status === 429) {
-        throw new RateLimitError(`Gemini TTS HTTP 429 (Quota/Rate limit): ${res.text.slice(0, 200)}`);
+        const isDaily = /per\s*day|PerDay|daily|RPD|limit":\s*0\b/i.test(res.text || '');
+        throw new RateLimitError(`Gemini TTS HTTP 429 (${isDaily ? 'Daily Quota' : 'RPM Limit'}): ${res.text.slice(0, 200)}`, isDaily);
       }
       if (res.status >= 500 && res.status < 600) {
         throw new Error(`Transient HTTP ${res.status}: ${res.text.slice(0, 200)}`);
@@ -321,7 +325,7 @@ async function main() {
   const levelsToRun = TARGET_LEVEL === 'all' ? ['a1', 'a2'] : [TARGET_LEVEL].filter(l => LEVELS[l]);
   const colsToRun = TARGET_COLLECTION === 'all' ? ['sentences', 'dictionary'] : [TARGET_COLLECTION].filter(c => c === 'sentences' || c === 'dictionary');
 
-  console.log(`🚀 Imparo Audio Sync | levels=${levelsToRun.join(',')} | collections=${colsToRun.join(',')} | max=${MAX_PER_RUN}`);
+  console.log(`🚀 Imparo Audio Sync | levels=${levelsToRun.join(',')} | collections=${colsToRun.join(',')} | max=${MAX_PER_RUN} | pacing=${CHUNK_SIZE}/min`);
 
   let generatedCount = 0;
   let deletedCount = 0;
@@ -399,31 +403,50 @@ async function main() {
           continue;
         }
 
-        try {
-          console.log(`   🎙️ [${generatedCount + 1}/${MAX_PER_RUN}] ${lvlId}/${col}/${file} (${voice}) ← "${text.slice(0, 50)}"`);
-          await synthesizeToMp3(text, voice, model, style, outPath);
-          colManifest[docId] = {
-            file,
-            hash,
-            voice,
-            updatedAt: new Date().toISOString()
-          };
-          generatedCount++;
-          // Save manifest incrementally so even unexpected termination preserves progress
-          saveManifest(manifest);
-          if (generatedCount < MAX_PER_RUN) {
-            await sleep(DELAY_MS);
+        let succeeded = false;
+        for (let rlAttempt = 0; rlAttempt <= 2; rlAttempt++) {
+          try {
+            console.log(`   🎙️ [${generatedCount + 1}/${MAX_PER_RUN}] ${lvlId}/${col}/${file} (${voice}) ← "${text.slice(0, 50)}"`);
+            await synthesizeToMp3(text, voice, model, style, outPath);
+            colManifest[docId] = {
+              file,
+              hash,
+              voice,
+              updatedAt: new Date().toISOString()
+            };
+            generatedCount++;
+            succeeded = true;
+            // Save manifest incrementally so even unexpected termination preserves progress
+            saveManifest(manifest);
+            if (generatedCount < MAX_PER_RUN) {
+              if (generatedCount % CHUNK_SIZE === 0) {
+                console.log(`   ⏸️ أُنجزت دفعة ${CHUNK_SIZE} ملفات (${generatedCount}/${MAX_PER_RUN}) — انتظار ${Math.round(CHUNK_PAUSE_MS / 1000)} ثانية للدقيقة التالية...`);
+                await sleep(CHUNK_PAUSE_MS);
+              } else {
+                await sleep(DELAY_MS);
+              }
+            }
+            break;
+          } catch (err) {
+            if (err instanceof RateLimitError) {
+              if (err.isDaily || rlAttempt >= 2) {
+                console.warn(`⏳ Hit HTTP 429 (${err.isDaily ? 'daily quota exhausted' : 'rate limit persisted'}) — stopping gracefully & saving progress.`);
+                hitRateLimit = true;
+                remainingInCol++;
+                break;
+              }
+              console.warn(`   ⏳ Hit HTTP 429 (RPM) — waiting ${Math.round(RATE_LIMIT_WAIT_MS / 1000)}s then retrying (${rlAttempt + 1}/2)...`);
+              await sleep(RATE_LIMIT_WAIT_MS);
+            } else {
+              console.error(`   ❌ Failed ${lvlId}/${col}/${docId}:`, err.message);
+              errorCount++;
+              remainingInCol++;
+              break;
+            }
           }
-        } catch (err) {
-          if (err instanceof RateLimitError) {
-            console.warn(`⏳ Hit HTTP 429 rate limit — stopping gracefully & saving progress.`);
-            hitRateLimit = true;
-            remainingInCol++;
-          } else {
-            console.error(`   ❌ Failed ${lvlId}/${col}/${docId}:`, err.message);
-            errorCount++;
-            remainingInCol++;
-          }
+        }
+        if (!succeeded && hitRateLimit) {
+          continue;
         }
       }
 

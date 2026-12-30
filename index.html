@@ -311,7 +311,7 @@
           </select>
         </div>
         <div class="field">
-          <label for="optMax">عدد الملفات في الدفعة</label>
+          <label for="optMax">عدد الملفات في الدفعة (5/دقيقة تلقائياً)</label>
           <input id="optMax" type="number" min="1" max="200" value="40" />
           <div class="chips" id="maxChips">
             <button type="button" class="chip" data-val="20">20</button>
@@ -406,7 +406,8 @@
     const REPO_NAME = 'imparo-audio';
     const WORKFLOW_FILE = 'sync-imparo-audio.yml';
     const CDN_BASE = `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${REPO_NAME}@main`;
-    const RAW_MANIFEST = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/audio_manifest.json`;
+    const RAW_BASE = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main`;
+    const RAW_MANIFEST = `${RAW_BASE}/audio_manifest.json`;
     const TOKEN_KEY = 'imparo_audio_gh_pat';
 
     const FIREBASE_LEVELS = {
@@ -565,9 +566,11 @@
 
       const shown = filtered.slice(0, 60);
       list.innerHTML = shown.map(it => {
-        const url = `${CDN_BASE}/${it.lvl}/${it.col}/${it.file}?v=${encodeURIComponent(it.hash || '1')}`;
+        const cdnUrl = `${CDN_BASE}/${it.lvl}/${it.col}/${it.file}?v=${encodeURIComponent(it.hash || '1')}`;
+        const rawUrl = `${RAW_BASE}/${it.lvl}/${it.col}/${it.file}?v=${encodeURIComponent(it.hash || '1')}`;
         const colAr = it.col === 'sentences' ? 'جملة' : 'قاموس';
-        const safeUrl = url.replace(/'/g, "\\'");
+        const safeCdn = cdnUrl.replace(/'/g, "\\'");
+        const safeRaw = rawUrl.replace(/'/g, "\\'");
         return `
           <div class="audio-item">
             <div class="audio-meta">
@@ -579,9 +582,9 @@
               </div>
             </div>
             <div class="audio-btns">
-              <button class="btn btn-secondary btn-sm" onclick="playMp3('${safeUrl}', 1.0)" title="تشغيل عادي">▶</button>
-              <button class="btn btn-secondary btn-sm" onclick="playMp3('${safeUrl}', 0.72)" title="تشغيل بطيء">🐢</button>
-              <button class="btn btn-secondary btn-sm" onclick="copyText('${safeUrl}')" title="نسخ الرابط">📋</button>
+              <button class="btn btn-secondary btn-sm" onclick="playMp3('${safeRaw}', 1.0)" title="تشغيل مباشر من GitHub (بدون كاش)">▶</button>
+              <button class="btn btn-secondary btn-sm" onclick="playMp3('${safeRaw}', 0.72)" title="تشغيل بطيء">🐢</button>
+              <button class="btn btn-secondary btn-sm" onclick="copyText('${safeCdn}')" title="نسخ رابط CDN">📋</button>
             </div>
           </div>`;
       }).join('') + (filtered.length > 60 ? `<div class="run-sub" style="text-align:center;padding:6px;">يُعرض أول 60 من ${filtered.length} — استخدم البحث للتصفية</div>` : '');

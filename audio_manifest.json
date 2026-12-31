@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T03:01:03.311Z",
+  "updatedAt": "2026-12-31T09:08:12.348Z",
   "a1": {
     "sentences": {
       "02BXNNfd5eOCIqExNeBS": {
@@ -44,6 +44,66 @@
         "hash": "fd01bbc77a08",
         "voice": "Charon",
         "updatedAt": "2026-12-30T23:37:17.708Z"
+      },
+      "0wJtIyXHCKaduP6c9sBR": {
+        "file": "0wJtIyXHCKaduP6c9sBR.mp3",
+        "hash": "105bb6bbc9ab",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T09:04:03.370Z"
+      },
+      "0yBBwKm8cyQBXaeTQNVz": {
+        "file": "0yBBwKm8cyQBXaeTQNVz.mp3",
+        "hash": "cdb7dc5a8bf8",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T09:04:16.120Z"
+      },
+      "17T9E9I3LEOhdEXAqkIS": {
+        "file": "17T9E9I3LEOhdEXAqkIS.mp3",
+        "hash": "b6b51e5d2c76",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T09:04:27.371Z"
+      },
+      "1K7GQwmdjjKwLERjSOEY": {
+        "file": "1K7GQwmdjjKwLERjSOEY.mp3",
+        "hash": "b567e0086f7e",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T09:04:39.043Z"
+      },
+      "1gaYTkC63dBqRpZDXbcu": {
+        "file": "1gaYTkC63dBqRpZDXbcu.mp3",
+        "hash": "cba21c288870",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T09:05:55.901Z"
+      },
+      "2267VNSEDViIaAWnMATJ": {
+        "file": "2267VNSEDViIaAWnMATJ.mp3",
+        "hash": "3eb840a17733",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T09:06:07.946Z"
+      },
+      "25kWClZfd7gOf7rvN98L": {
+        "file": "25kWClZfd7gOf7rvN98L.mp3",
+        "hash": "489259891b30",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T09:06:20.015Z"
+      },
+      "26sjvgXKmak87jvGXqhq": {
+        "file": "26sjvgXKmak87jvGXqhq.mp3",
+        "hash": "c00c68397217",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T09:06:33.520Z"
+      },
+      "2EAA8GTgXZk9x7DTX8V1": {
+        "file": "2EAA8GTgXZk9x7DTX8V1.mp3",
+        "hash": "d5b617c77712",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T09:06:44.557Z"
+      },
+      "2N5GbNYbU548Fm40Fkyl": {
+        "file": "2N5GbNYbU548Fm40Fkyl.mp3",
+        "hash": "69889cb32f23",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T09:08:01.342Z"
       }
     },
     "dictionary": {},

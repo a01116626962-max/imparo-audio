@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T02:45:44.104Z",
+  "updatedAt": "2026-12-31T02:50:19.578Z",
   "a1": {
     "sentences": {
       "02BXNNfd5eOCIqExNeBS": {
@@ -1176,6 +1176,486 @@
         "hash": "e223fe9e0c7c",
         "voice": "Aoede",
         "updatedAt": "2026-12-30T18:24:08.721Z"
+      },
+      "abbiamo": {
+        "file": "d_f520271a352e7bce.mp3",
+        "hash": "a464889f69c9",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:46:32.199Z"
+      },
+      "abitavi": {
+        "file": "d_48eca96aa63846a3.mp3",
+        "hash": "00ee6988d909",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:46:35.138Z"
+      },
+      "adoro": {
+        "file": "d_d11233f6a9944530.mp3",
+        "hash": "cfb1df0ea2ff",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:46:37.999Z"
+      },
+      "ah": {
+        "file": "d_70a0d5198ebb88f9.mp3",
+        "hash": "cb365d0b66eb",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:46:40.831Z"
+      },
+      "ai": {
+        "file": "d_32e83e92d45d71f6.mp3",
+        "hash": "bf787a5d0003",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:46:43.680Z"
+      },
+      "aiutarti": {
+        "file": "d_414168126b6b4e90.mp3",
+        "hash": "761eb67ac05f",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:46:46.504Z"
+      },
+      "aiuti": {
+        "file": "d_08d6381dd68a95c4.mp3",
+        "hash": "9b792c482ca9",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:46:49.353Z"
+      },
+      "al": {
+        "file": "d_6351825030155836.mp3",
+        "hash": "2e96bedb33e9",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:46:52.168Z"
+      },
+      "alla": {
+        "file": "d_7458c423bef74af8.mp3",
+        "hash": "32b680c93e15",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:46:54.870Z"
+      },
+      "allo": {
+        "file": "d_a2d4ff9c70b7b884.mp3",
+        "hash": "f81069e70ef9",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:46:57.650Z"
+      },
+      "altro": {
+        "file": "d_e1953072d3387d9d.mp3",
+        "hash": "28f766bdd3c8",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:47:00.467Z"
+      },
+      "amare": {
+        "file": "d_f3d4358f9625470d.mp3",
+        "hash": "84889b6fc5b8",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:47:03.137Z"
+      },
+      "ambientato": {
+        "file": "d_208ca6c070974518.mp3",
+        "hash": "400cccd40a8f",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:47:05.981Z"
+      },
+      "amica": {
+        "file": "d_bdafd7b1ab8272c5.mp3",
+        "hash": "022789de8fc1",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:47:08.777Z"
+      },
+      "amicizia": {
+        "file": "d_bae040051032d1ee.mp3",
+        "hash": "0c0632ba2d45",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:47:11.609Z"
+      },
+      "amo": {
+        "file": "d_65e7d5306b90c465.mp3",
+        "hash": "a7afbec9fc4e",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:47:14.436Z"
+      },
+      "amore": {
+        "file": "d_4c270de06fa61f16.mp3",
+        "hash": "48c4d183d519",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:47:17.262Z"
+      },
+      "ancora": {
+        "file": "d_96a3b8fe8d51163a.mp3",
+        "hash": "8dfe5899c038",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:47:19.824Z"
+      },
+      "andare": {
+        "file": "d_51133bf30a9724c7.mp3",
+        "hash": "9de04a7d1a8b",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:47:22.601Z"
+      },
+      "andata": {
+        "file": "d_68cb789b8daf4951.mp3",
+        "hash": "fe5f4e70faa8",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:47:25.292Z"
+      },
+      "andava": {
+        "file": "d_0a8734409129d793.mp3",
+        "hash": "f783aac25ed2",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:47:28.099Z"
+      },
+      "andavano": {
+        "file": "d_d3ac6740a4cfceb6.mp3",
+        "hash": "c1b59c59dbc4",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:47:30.873Z"
+      },
+      "andavi": {
+        "file": "d_aa640538e089ea91.mp3",
+        "hash": "02122a4c5f1b",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:47:33.581Z"
+      },
+      "andavo": {
+        "file": "d_44fcb78157b5abb5.mp3",
+        "hash": "6f7e5ecd1fbf",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:47:36.470Z"
+      },
+      "andiamo": {
+        "file": "d_ba01a13d13cd5bbb.mp3",
+        "hash": "8dee0fb9b173",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:47:39.185Z"
+      },
+      "anna": {
+        "file": "d_55579b557896d0ce.mp3",
+        "hash": "c40787dc63ee",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:47:44.187Z"
+      },
+      "antica": {
+        "file": "d_7ec3997adb00bfdd.mp3",
+        "hash": "460c605f817d",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:47:47.020Z"
+      },
+      "appena": {
+        "file": "d_e7056c4efb9350cb.mp3",
+        "hash": "3a072c22aabe",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:47:49.878Z"
+      },
+      "archeologo": {
+        "file": "d_17bfbcdb895e43e8.mp3",
+        "hash": "49935c5b4105",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:47:52.842Z"
+      },
+      "armando": {
+        "file": "d_9eb6835cc95b0538.mp3",
+        "hash": "c35f902b02bc",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:47:55.727Z"
+      },
+      "attori": {
+        "file": "d_444b4c09bdbedc19.mp3",
+        "hash": "0f1594ec59a3",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:47:58.482Z"
+      },
+      "attrice": {
+        "file": "d_ad70b997ce7cbe25.mp3",
+        "hash": "97ccf457f677",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:48:01.249Z"
+      },
+      "attrici": {
+        "file": "d_2529a760ff4a1b6b.mp3",
+        "hash": "0d5433191f1b",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:48:04.069Z"
+      },
+      "autunno": {
+        "file": "d_2412c3f8f30a3d5d.mp3",
+        "hash": "75c9eddc2ed4",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:48:06.959Z"
+      },
+      "avete": {
+        "file": "d_8c018e80ac10afec.mp3",
+        "hash": "6bb1c4d0e65a",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:48:09.849Z"
+      },
+      "aveva": {
+        "file": "d_9fe6746863d6b21c.mp3",
+        "hash": "08e046746ddb",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:48:12.780Z"
+      },
+      "avuto": {
+        "file": "d_e11ffdb56dfca17b.mp3",
+        "hash": "bc9018469f1a",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:48:15.716Z"
+      },
+      "avvocato": {
+        "file": "d_f9b6dc3d7712ad5e.mp3",
+        "hash": "e2a19fe67529",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:48:18.545Z"
+      },
+      "azione": {
+        "file": "d_14f52718fec89be6.mp3",
+        "hash": "786ee11e4842",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:48:21.514Z"
+      },
+      "azzurri": {
+        "file": "d_6daf0e826ad7bc4d.mp3",
+        "hash": "a9e85b3b2c5a",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:48:24.326Z"
+      },
+      "ballavano": {
+        "file": "d_453241ad70e21eee.mp3",
+        "hash": "ffc621c52882",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:48:27.238Z"
+      },
+      "bambina": {
+        "file": "d_deab231ac6aa3bd3.mp3",
+        "hash": "61bd547e90e9",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:48:29.981Z"
+      },
+      "bambini": {
+        "file": "d_ebecf300e2624313.mp3",
+        "hash": "eaa799fa476e",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:48:32.829Z"
+      },
+      "bambino": {
+        "file": "d_e4881ce855531008.mp3",
+        "hash": "5c9c7239d513",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:48:35.685Z"
+      },
+      "banali": {
+        "file": "d_a22bda468ec7bd2b.mp3",
+        "hash": "dec0d2d3a751",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:48:38.489Z"
+      },
+      "bar": {
+        "file": "d_fcde2b2edba56bf4.mp3",
+        "hash": "8fa00d9200f9",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:48:41.029Z"
+      },
+      "bari": {
+        "file": "d_3922116149e62e45.mp3",
+        "hash": "5c037455b470",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:48:44.113Z"
+      },
+      "basket": {
+        "file": "d_fa76d99ad957d952.mp3",
+        "hash": "e89e60e1170a",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:48:46.826Z"
+      },
+      "bellissima": {
+        "file": "d_f53e7af552338182.mp3",
+        "hash": "bd635cf585bf",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:48:49.694Z"
+      },
+      "bellissimo": {
+        "file": "d_e04e1667e726fc45.mp3",
+        "hash": "cbba74c23c20",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:48:52.567Z"
+      },
+      "bello": {
+        "file": "d_d014737671a9a002.mp3",
+        "hash": "5153751c1850",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:48:55.250Z"
+      },
+      "bene": {
+        "file": "d_77fc577b9d1eb7ce.mp3",
+        "hash": "361478641ffc",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:48:58.012Z"
+      },
+      "bevo": {
+        "file": "d_ea637674efdab3bd.mp3",
+        "hash": "676955786cfe",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:00.640Z"
+      },
+      "bisogno": {
+        "file": "d_31df4c74703e05ac.mp3",
+        "hash": "29e87537bd5e",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:49:03.482Z"
+      },
+      "bocca": {
+        "file": "d_f6c361e1b2aa7386.mp3",
+        "hash": "2750dbc48727",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:49:06.054Z"
+      },
+      "brasile": {
+        "file": "d_35028b7eb71a3d10.mp3",
+        "hash": "dc7c5e9cb1e1",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:49:08.851Z"
+      },
+      "bravissima": {
+        "file": "d_45ba7f5d5332b48a.mp3",
+        "hash": "bb1b171b58de",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:11.719Z"
+      },
+      "bravissimo": {
+        "file": "d_19be844e6e1772ff.mp3",
+        "hash": "323dcd985ebc",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:14.948Z"
+      },
+      "bravo": {
+        "file": "d_f144a6907dc4284d.mp3",
+        "hash": "f4eab7f9d442",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:49:17.765Z"
+      },
+      "bruco": {
+        "file": "d_db30fcdeac8ec103.mp3",
+        "hash": "f217a50557d3",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:20.558Z"
+      },
+      "buona": {
+        "file": "d_379bc9a8707e5cb5.mp3",
+        "hash": "611630865b84",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:23.464Z"
+      },
+      "c'e": {
+        "file": "d_7bd8147eaa68dac1.mp3",
+        "hash": "3cf623b9e5ab",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:49:26.257Z"
+      },
+      "c'erano": {
+        "file": "d_616a9e8f24515f23.mp3",
+        "hash": "4ceff2f810ce",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:49:29.184Z"
+      },
+      "caffe": {
+        "file": "d_c7e93c53f9ec70fd.mp3",
+        "hash": "800c9bb90dbf",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:31.832Z"
+      },
+      "cagliari": {
+        "file": "d_f0de59487a87f01a.mp3",
+        "hash": "cf5fc57df67a",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:34.790Z"
+      },
+      "calcio": {
+        "file": "d_7bb858128c1e10a5.mp3",
+        "hash": "b4d2a49b72bb",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:49:37.605Z"
+      },
+      "caldo": {
+        "file": "d_1371fff46ba84b7c.mp3",
+        "hash": "8252f4ba8ce9",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:49:40.554Z"
+      },
+      "cambia": {
+        "file": "d_aa40af6e57d25140.mp3",
+        "hash": "0f60b62b4b42",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:49:43.471Z"
+      },
+      "camminare": {
+        "file": "d_ccf013b6099e76f4.mp3",
+        "hash": "8f29ebb68c71",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:49:46.473Z"
+      },
+      "campagna": {
+        "file": "d_c966fffc18985666.mp3",
+        "hash": "192c82303046",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:49:49.169Z"
+      },
+      "campi": {
+        "file": "d_e6dd807769659953.mp3",
+        "hash": "57f7254dd608",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:49:54.299Z"
+      },
+      "campionato": {
+        "file": "d_f49a6738db295335.mp3",
+        "hash": "74ba687c3813",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:49:57.129Z"
+      },
+      "campioni": {
+        "file": "d_e1c642d9c18a8c3f.mp3",
+        "hash": "d75666d4370b",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:49:59.820Z"
+      },
+      "campo": {
+        "file": "d_b1a593c350c2d80f.mp3",
+        "hash": "78b593c5d8ab",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:50:02.527Z"
+      },
+      "canale": {
+        "file": "d_c04652c32b84fbdf.mp3",
+        "hash": "afb96d83e9e1",
+        "voice": "Aoede",
+        "updatedAt": "2026-12-31T02:50:05.398Z"
+      },
+      "cantante": {
+        "file": "d_5970df0ba8851c6d.mp3",
+        "hash": "f33c0aa1687f",
+        "voice": "Puck",
+        "updatedAt": "2026-12-31T02:50:08.216Z"
+      },
+      "cantavate": {
+        "file": "d_0550a4330f3f0f21.mp3",
+        "hash": "a59d602986dd",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:50:11.116Z"
+      },
+      "canzoni": {
+        "file": "d_ced514fc83abfef4.mp3",
+        "hash": "b55910816bc6",
+        "voice": "Kore",
+        "updatedAt": "2026-12-31T02:50:13.872Z"
+      },
+      "caotica": {
+        "file": "d_97977807d1c6a781.mp3",
+        "hash": "aefd8b216ba1",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:50:16.819Z"
+      },
+      "casa": {
+        "file": "d_b3813027ed2150ec.mp3",
+        "hash": "5340d1614e7d",
+        "voice": "Charon",
+        "updatedAt": "2026-12-31T02:50:19.572Z"
       }
     },
     "meta": {

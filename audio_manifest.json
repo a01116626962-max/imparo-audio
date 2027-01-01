@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T17:10:59.969Z",
+  "updatedAt": "2027-01-01T09:32:22.371Z",
   "a1": {
     "sentences": {
       "02BXNNfd5eOCIqExNeBS": {
@@ -266,6 +266,72 @@
         "hash": "3ccb6cd552fd",
         "voice": "Kore",
         "updatedAt": "2026-12-31T13:45:18.562Z"
+      },
+      "3wkGdKpxmJz3fBUJkSLA": {
+        "file": "3wkGdKpxmJz3fBUJkSLA.mp3",
+        "hash": "886de1895b22",
+        "voice": "Kore",
+        "updatedAt": "2027-01-01T09:29:06.144Z"
+      },
+      "5mVbe8Oz9nyWAgKdQJto": {
+        "file": "5mVbe8Oz9nyWAgKdQJto.mp3",
+        "hash": "09f7c3f0eecd",
+        "voice": "Puck",
+        "updatedAt": "2027-01-01T09:29:18.159Z"
+      },
+      "7EKiQt4N5YeeS6qmaQJd": {
+        "file": "7EKiQt4N5YeeS6qmaQJd.mp3",
+        "hash": "1d70079faf27",
+        "voice": "Aoede",
+        "updatedAt": "2027-01-01T09:29:30.211Z"
+      },
+      "86E11Ds2Ne2MNLuG0stx": {
+        "file": "86E11Ds2Ne2MNLuG0stx.mp3",
+        "hash": "2a8ab047db8e",
+        "voice": "Kore",
+        "updatedAt": "2027-01-01T09:29:42.156Z"
+      },
+      "8RMHgUDywE4hA4SKqBr7": {
+        "file": "8RMHgUDywE4hA4SKqBr7.mp3",
+        "hash": "019af96ea450",
+        "voice": "Charon",
+        "updatedAt": "2027-01-01T09:30:59.288Z"
+      },
+      "8gAedJxWfczwrWZ7Sfxc": {
+        "file": "8gAedJxWfczwrWZ7Sfxc.mp3",
+        "hash": "7808a7d7676e",
+        "voice": "Kore",
+        "updatedAt": "2027-01-01T09:31:11.061Z"
+      },
+      "8oNjcwCPqJG9NYHvDQKH": {
+        "file": "8oNjcwCPqJG9NYHvDQKH.mp3",
+        "hash": "a614f377072d",
+        "voice": "Puck",
+        "updatedAt": "2027-01-01T09:31:23.468Z"
+      },
+      "8pUYeFgy9R934EqF5PdM": {
+        "file": "8pUYeFgy9R934EqF5PdM.mp3",
+        "hash": "2237c89f8ac6",
+        "voice": "Aoede",
+        "updatedAt": "2027-01-01T09:31:35.456Z"
+      },
+      "8r1orSL3vE7lGvZ7zpA5": {
+        "file": "8r1orSL3vE7lGvZ7zpA5.mp3",
+        "hash": "29fde7525389",
+        "voice": "Puck",
+        "updatedAt": "2027-01-01T09:31:47.017Z"
+      },
+      "8sKQN6vdjt9IYtfytnXX": {
+        "file": "8sKQN6vdjt9IYtfytnXX.mp3",
+        "hash": "add18d12a9ab",
+        "voice": "Aoede",
+        "updatedAt": "2027-01-01T09:31:59.442Z"
+      },
+      "8sdxrRZJmAfXVWvyG4Ps": {
+        "file": "8sdxrRZJmAfXVWvyG4Ps.mp3",
+        "hash": "a604f8c18c9b",
+        "voice": "Kore",
+        "updatedAt": "2027-01-01T09:32:11.261Z"
       }
     },
     "dictionary": {},
